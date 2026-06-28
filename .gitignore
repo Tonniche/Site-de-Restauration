@@ -1,5 +1,5 @@
 node_modules/
-.env
+
 database.json
 stock.json
 depenses.json
