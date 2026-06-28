@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <title>Caisse | SARBINI.CLICK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+    <style>
+        /* ========== RESET & VARIABLES ========== */
+        :root {
+            --primary-green: #143621;
+            --primary-orange: #e67e22;
+            --orange-hover: #d35400;
+            --bg-app: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-soft: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        /* App Layout - Bloque le scroll global */
+        body { background: var(--bg-app); color: var(--text-dark); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        
+        /* Scrollbar Design */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* ========== HEADER ========== */
+        header { background: var(--primary-green); padding: 0.8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-md); z-index: 100; height: 75px;}
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-img { height: 50px; width: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #e3c496; }
+        .logo h1 { font-family: 'Cinzel', serif; font-size: 1.6rem; font-weight: 800; color: #fdfbf7; line-height: 1; margin: 0; display: flex; flex-direction: column;}
+        .logo .logo-subtext { font-family: 'Inter', sans-serif; font-size: 0.75rem; font-weight: 600; color: #e3c496; text-transform: uppercase; letter-spacing: 2px; margin-top: 2px;}
+        
+        .nav-right { display: flex; gap: 0.8rem; align-items: center; }        
+        .caisse-badge { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; padding: 6px 12px; border-radius: 30px; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 0.5px;}
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+        .btn-nav { padding: 8px 16px; border-radius: 30px; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s; border: none; color: white; text-decoration: none; }
+        .btn-nav:active { transform: scale(0.95); }
+        .btn-usb { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .btn-stock { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .btn-primary-action { background: linear-gradient(135deg, var(--primary-orange), var(--orange-hover)); }
+
+        /* ========== MAIN DASHBOARD (SPLIT SCREEN) ========== */
+        .dashboard { display: grid; grid-template-columns: 1fr 420px; gap: 1.5rem; padding: 1.5rem; flex: 1; overflow: hidden; height: calc(100vh - 75px); max-width: 1800px; margin: 0 auto; width: 100%;}
+        
+        /* LEFT PANEL (Scrollable) */
+        .left-panel { display: flex; flex-direction: column; gap: 1.5rem; overflow-y: auto; padding-right: 5px; }
+
+        /* SECTION: COMMANDES WEB & TABLES */
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; padding: 0 5px;}
+        .section-header h2 { font-size: 1.1rem; color: var(--text-dark); display: flex; align-items: center; gap: 8px; }
+        .badge-count { background: var(--text-muted); color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; }
+        
+        .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.8rem; }
+        .table-wrapper { position: relative; }
+        .table-btn { width: 100%; background: var(--bg-card); border: 2px solid transparent; padding: 0.8rem 0.5rem; border-radius: var(--radius-md); cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: var(--shadow-sm); height: 80px; justify-content: center;}
+        .table-btn:active { transform: scale(0.95); }
+        .table-btn.has-items { border-color: #fcd34d; background: #fffbeb; }
+        .table-btn.active { background: var(--primary-orange); border-color: var(--primary-orange); color: white; box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4); transform: translateY(-2px);}
+        .table-num { font-size: 1rem; font-weight: 700; color: var(--text-dark); }
+        .table-btn.active .table-num { color: white; }
+        .table-total { font-size: 0.8rem; color: var(--success); font-weight: 700;}
+        .table-btn.active .table-total { color: #fef3c7; }
+        .details-btn { position: absolute; top: -8px; right: -8px; background: var(--text-dark); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5; box-shadow: var(--shadow-md);}
+        .details-btn:active { transform: scale(0.9); }
+
+        /* SECTION: MENU PRODUITS */
+        .menu-container { background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; flex: 1; min-height: 400px; overflow: hidden; border: 1px solid var(--border-soft);}
+        .categories { display: flex; gap: 0.5rem; padding: 1rem; border-bottom: 1px solid var(--border-soft); overflow-x: auto; background: #f8fafc;}
+        .cat-btn { background: white; border: 1px solid var(--border-soft); padding: 0.6rem 1.2rem; border-radius: 30px; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); transition: all 0.2s; white-space: nowrap; box-shadow: var(--shadow-sm);}
+        .cat-btn:active { transform: scale(0.95); }
+        .cat-btn.active { background: var(--primary-green); color: white; border-color: var(--primary-green); }
+        
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; padding: 1rem; overflow-y: auto; flex: 1; align-content: start;}
+        .product-card { background: white; border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 1rem 0.5rem; text-align: center; cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; justify-content: center; height: 110px; box-shadow: var(--shadow-sm);}
+        .product-card:active { transform: scale(0.95); background: #f8fafc; border-color: #cbd5e1; }
+        .product-name { font-weight: 700; font-size: 0.95rem; color: var(--text-dark); margin-bottom: 5px; line-height: 1.2;}
+        .product-price { color: var(--primary-orange); font-weight: 800; font-size: 1rem; }
+
+        /* RIGHT PANEL: TICKET FIXE */
+        .ticket-card { background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; height: 100%; border: 1px solid var(--border-soft); overflow: hidden;}
+        .ticket-header { background: #f8fafc; color: var(--text-dark); padding: 1.2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed var(--border-soft);}
+        .ticket-header h3 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px;}
+        .ticket-header .ticket-badge { background: var(--text-dark); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold;}
+        
+        .ticket-items { flex: 1; overflow-y: auto; padding: 1rem 0.5rem 1rem 1rem; background: white;}
+        .ticket-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid #f1f5f9;}
+        .item-info { flex: 1; padding-right: 10px;}
+        .item-name { font-weight: 700; font-size: 0.95rem; color: var(--text-dark); line-height: 1.2;}
+        .item-price { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;}
+        
+        .item-actions { display: flex; align-items: center; gap: 12px; }
+        .qty-control { display: flex; align-items: center; background: #f1f5f9; padding: 4px; border-radius: 30px; }
+        .qty-control button { background: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.1rem; color: var(--text-dark); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: center;}
+        .qty-control button:active { background: #e2e8f0; transform: scale(0.9); }
+        .qty-control span { width: 30px; text-align: center; font-weight: 800; font-size: 1rem;}
+        .item-total-price { font-weight: 800; color: var(--text-dark); width: 70px; text-align: right;}
+        
+        /* Bottom actions of Ticket */
+        .ticket-footer { background: white; border-top: 1px solid var(--border-soft); padding: 0; display: flex; flex-direction: column; flex-shrink: 0;}
+        .ticket-total { padding: 1.2rem; display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border-bottom: 1px solid var(--border-soft);}
+        .ticket-total span:first-child { font-size: 1.2rem; font-weight: 700; color: var(--text-muted);}
+        .ticket-total span:last-child { font-size: 2rem; font-weight: 800; color: var(--primary-green);}
+        
+        .ticket-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+        .btn-action { border: none; padding: 16px; border-radius: var(--radius-md); cursor: pointer; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; color: white;}
+        .btn-action:active { transform: scale(0.97); }
+        .btn-cuisine { background: var(--primary-orange); }
+        .btn-payer-select { background: var(--info); }
+        .btn-payer-tout { background: var(--success); grid-column: 1 / -1; font-size: 1.2rem; padding: 20px;}
+        .btn-vider { background: #f1f5f9; color: var(--danger); }
+.btn-imprimer { background: var(--text-dark); grid-column: 1 / -1; }
+        /* ========== MODALS (Glassmorphism) ========== */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 2000; }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: white; border-radius: 24px; padding: 2rem; max-width: 500px; width: 95%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);}
+        @keyframes modalPop { 0% { opacity: 0; transform: scale(0.95) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-soft); }
+        .modal-header h3 { font-size: 1.4rem; color: var(--text-dark); display: flex; align-items: center; gap: 10px;}
+        .close-btn { background: #f1f5f9; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center;}
+        .close-btn:active { background: #e2e8f0; }
+
+        /* Formulaires dans Modal */
+        .montant-total { font-size: 3rem; font-weight: 800; color: var(--success); text-align: center; margin: 1rem 0; font-family: monospace;}
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-muted); font-size: 0.95rem;}
+        .form-group select, .form-group input { width: 100%; padding: 1rem; border: 2px solid var(--border-soft); border-radius: var(--radius-md); font-size: 1.1rem; outline: none; font-weight: 600; color: var(--text-dark); background: #f8fafc;}
+        .form-group select:focus, .form-group input:focus { border-color: var(--primary-green); background: white;}
+        
+        .modal-buttons { display: flex; gap: 1rem; margin-top: 2rem; }
+        .btn-valider { background: var(--success); color: white; flex: 2; padding: 1.2rem; border-radius: var(--radius-md); border: none; cursor: pointer; font-weight: 700; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);}
+        .btn-valider:active { transform: scale(0.98); }
+        .btn-annuler { background: var(--border-soft); color: var(--text-dark); flex: 1; padding: 1.2rem; border-radius: var(--radius-md); border: none; cursor: pointer; font-weight: 700; font-size: 1.1rem;}
+
+        /* Paiement Partiel List */
+        .article-select-item { display: flex; align-items: center; justify-content: space-between; padding: 1rem; border: 2px solid var(--border-soft); border-radius: var(--radius-md); margin-bottom: 0.5rem; cursor: pointer; background: white;}
+        .article-select-item.selected { background: #ecfdf5; border-color: var(--success); }
+        .article-checkbox { width: 24px; height: 24px; accent-color: var(--success); margin-right: 15px; pointer-events: none;}
+        
+        /* ========== NOTIFICATIONS ========== */
+        .notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--text-dark); color: white; padding: 16px 24px; border-radius: 30px; z-index: 3000; display: flex; align-items: center; gap: 12px; font-weight: 600; box-shadow: var(--shadow-lg); transition: all 0.3s; animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1);}
+        @keyframes slideDown { from { top: -50px; opacity: 0; } to { top: 20px; opacity: 1; } }
+        .empty-message { text-align: center; padding: 3rem 1rem; color: #94a3b8; font-weight: 500; font-size: 1.1rem; display: flex; flex-direction: column; align-items: center; gap: 10px;}
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1024px) {
+            .dashboard { grid-template-columns: 1fr; overflow-y: auto; height: auto; }
+            .left-panel { overflow-y: visible; }
+            .ticket-card { height: 600px; }
+            body { overflow-y: auto; }
+        }
+
+        /* ========== IMPRESSION THERMIQUE ========== */
+        .ticket-caisse { width: 80mm; max-width: 80mm; background: white; padding: 0; font-family: 'Courier New', Courier, monospace; font-size: 12px; display: none; margin: 0 auto; color: black;}
+        @media print { @page { size: 80mm auto; margin: 0; } body * { visibility: hidden; } #ticketCaisse, #ticketCaisse * { visibility: visible; } #ticketCaisse { display: block; position: absolute; top: 0; left: 0; width: 100%; padding: 2mm 5mm; } }
+        @keyframes pulseGreen {
+    0% { transform: scale(1); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    50% { transform: scale(1.02); box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); border-color: #10b981; }
+    100% { transform: scale(1); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+}
+
+.animate-pulse-green {
+    animation: pulseGreen 2s infinite ease-in-out;
+    background-color: #f0fff4 !important; /* Fond très légèrement vert */
+}   
+/* ========================================================================= */
+/* 💎 PACK DESIGN PREMIUM TA'BIA (Global) 💎 */
+/* ========================================================================= */
+
+/* 1. GLASSMORPHISM SUR LE HEADER (Effet Verre Dépoli type iOS) */
+header {
+    background: rgba(20, 54, 33, 0.89) !important; /* Le vert TA'BIA translucide */
+    backdrop-filter: blur(12px) !important; /* Le flou d'arrière-plan */
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid rgba(227, 196, 150, 0.3) !important; /* Liseré doré subtil */
+}
+
+/* 2. OMBRES DOUCES ET ÉLÉGANTES (Soft Shadows) */
+/* S'applique aux tables, produits, tickets, modales et commandes cuisine */
+.card, .table-btn, .product-card, .ticket-card, .modal-content, .commande-card, .table-container {
+    box-shadow: 0 12px 35px rgba(20, 54, 33, 0.06) !important; /* Ombre très diffuse teintée de vert */
+    border: 1px solid rgba(227, 196, 150, 0.2) !important; /* Contour doré ultra fin */
+    border-radius: 16px !important; /* Arrondis modernes */
+}
+
+/* 3. ANIMATIONS FLUIDES AU SURVOL ET CLIC (Feedback tactile) */
+button, .product-card, .table-btn, .card, .commande-card {
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+button:active, .product-card:active, .table-btn:active {
+    transform: scale(0.96) !important; /* Effet d'enfoncement physique */
+}
+button:hover:not(:disabled) {
+    filter: brightness(1.1); /* S'illumine légèrement au survol de la souris */
+}
+
+/* 4. SCROLLBAR PREMIUM (Barre de défilement discrète et élégante) */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(20, 54, 33, 0.15); /* Vert très clair */
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(227, 196, 150, 0.8); /* Devient doré quand on la manipule */
+}
+
+/* 5. SÉLECTION DE TEXTE AUX COULEURS DE LA MARQUE */
+::selection {
+    background: #e3c496; /* Doré */
+    color: #143621; /* Vert */
+}
+/* --- MODAL OPTIONS CAISSE --- */
+        .caisse-selectable-card {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 18px; border: 2px solid var(--border-soft); border-radius: 12px;
+            cursor: pointer; transition: all 0.2s ease; background: #fff; margin-bottom: 8px;
+        }
+        input[type="radio"]:checked + .caisse-selectable-card,
+        input[type="checkbox"]:checked + .caisse-selectable-card {
+            border-color: var(--primary-orange); background: #fff7ed;
+        }
+        input[type="radio"]:checked + .caisse-selectable-card i,
+        input[type="checkbox"]:checked + .caisse-selectable-card i {
+            color: var(--primary-orange);
+        }
+        .caisse-opt-info { display: flex; align-items: center; gap: 12px; font-weight: 700; color: var(--text-dark); }
+        .caisse-opt-price { font-weight: 800; color: var(--success); font-size: 0.95rem; }
+        .caisse-selectable-card.disabled { opacity: 0.4; cursor: not-allowed; background: #f8fafc; }
+        .caisse-rupture-txt { color: var(--danger); font-size: 0.75rem; font-weight: 800; }
+    </style>
+</head>
+<body>
+
+<header>
+<div class="logo">
+    <img src="logo.jpg" alt="Logo" id="dynamicLogo" class="logo-img dynamic-logo">
+    <h1>
+        <span id="dynamicName" class="dynamic-name">CHARGEMENT...</span>
+        <span id="dynamicSlogan" class="logo-subtext dynamic-subtext">...</span>
+    </h1>
+</div>
+    <div class="nav-right">
+        <div class="caisse-badge">
+            <i class="fas fa-circle" style="font-size: 8px; animation: pulse 2s infinite;"></i> En Ligne
+        </div>
+        <div style="width: 1px; height: 24px; background: rgba(255,255,255,0.2); margin: 0 10px;"></div>
+        
+        <button id="btn-connect-tiroir" onclick="connecterTiroirUSB()" class="btn-nav btn-usb">
+            <i class="fab fa-usb"></i> Tiroir USB
+        </button>
+        <button onclick="ouvrirTiroirManuel()" class="btn-nav btn-danger">
+            <i class="fas fa-lock-open"></i> Tiroir
+        </button>
+        <button id="btn-tiroir" class="btn-nav btn-danger">
+            <i class="fas fa-lock"></i> Fermée
+        </button>
+        <button id="btn-aller-stock" class="btn-nav btn-stock">
+            <i class="fas fa-boxes"></i> Stock
+        </button>  
+        <button id="btn-verrouiller" class="btn-nav btn-primary-action">
+            <i class="fas fa-sign-out-alt"></i> Quitter
+        </button>    
+    </div>
+</header>
+
+<div class="dashboard">
+    <div class="left-panel">
+        
+        <div id="sectionCommandesWeb" style="display:none;">
+            <div class="section-header">
+                <h2 style="color: var(--info);"><i class="fas fa-globe"></i> Commandes Web</h2>
+                <span class="badge-count" id="countCommandesWeb" style="background: var(--info);">0</span>
+            </div>
+            <div id="listeCommandesWeb" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;"></div>
+        </div>
+
+<div class="section-tables">
+            <div class="section-header">
+                <h2><i class="fas fa-chair"></i> Salles & Tables</h2>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <button onclick="ouvrirVenteDirecte()" style="background:var(--danger); color:white; border:none; padding:6px 15px; border-radius:8px; cursor:pointer; font-weight:800; box-shadow:0 4px 10px rgba(239, 68, 68, 0.3); transition:0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'"><i class="fas fa-bolt"></i> Direct</button>
+                    <button onclick="creerEmporterLocal()" style="background:var(--success); color:white; border:none; padding:6px 15px; border-radius:8px; cursor:pointer; font-weight:800; box-shadow:0 4px 10px rgba(16, 185, 129, 0.3); transition:0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'"><i class="fas fa-walking"></i> + Comptoir</button>
+                    <span class="badge-count" id="tablesCount">0 actives</span>
+                </div>
+            </div>
+            <div class="tables-grid" id="tablesGrid"></div>
+        </div>
+
+        <div class="menu-container">
+            <div class="categories" id="categoriesContainer"></div>
+            <div class="products-grid" id="productsGrid"></div>
+        </div>
+    </div>
+
+    <div class="ticket-card">
+        <div class="ticket-header">
+            <h3><i class="fas fa-receipt"></i> <span id="currentTableLabel" style="font-weight: 800; color: var(--primary-orange); margin-left:5px;">-</span></h3>
+            <span class="ticket-badge" id="articleCount">0 article</span>
+        </div>
+        
+        <div class="ticket-items" id="ticketItemsList">
+            <div class="empty-message">
+                <i class="fas fa-shopping-basket" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 10px;"></i>
+                Sélectionnez une table pour commencer
+            </div>
+        </div>
+        
+        <div class="ticket-footer">
+            <div class="ticket-total">
+                <span>Total TTC</span>
+                <span id="ticketTotal">0.00 DT</span>
+            </div>
+            <div class="ticket-actions-grid">
+                <button class="btn-action btn-cuisine" id="envoyerCuisineBtn"><i class="fas fa-fire"></i> Envoyer Cuisine</button>
+                <button class="btn-action btn-payer-select" id="payerSelectBtn"><i class="fas fa-list-check"></i> Partiel</button>
+                <button class="btn-action btn-payer-tout" id="payerToutBtn"><i class="fas fa-wallet"></i> ENCAISSER TOUT</button>
+                <button class="btn-action btn-imprimer" id="imprimerTicketBtn"><i class="fas fa-print"></i> Proforma</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalDetailsTable" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-concierge-bell"></i> Suivi Cuisine : <span id="modalTableNum" style="color:var(--primary-orange);"></span></h3>
+            <button class="close-btn" onclick="fermerModalDetails()">&times;</button>
+        </div>
+        <div id="modalTableContent">
+            <div class="empty-message">⏳ Chargement...</div>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn-annuler" style="width: 100%;" onclick="fermerModalDetails()">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalSelectionArticles" class="modal-overlay">
+    <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-list-check"></i> Encaissement Partiel</h3>
+            <button class="close-btn" onclick="fermerModalSelection()">&times;</button>
+        </div>
+        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+            <button style="flex:1; padding:10px; border-radius:10px; border:none; background:#e0f2fe; color:#0369a1; font-weight:bold; cursor:pointer;" onclick="selectionnerTousArticles()">Tout cocher</button>
+            <button style="flex:1; padding:10px; border-radius:10px; border:none; background:#f1f5f9; color:#475569; font-weight:bold; cursor:pointer;" onclick="deselectionnerTousArticles()">Rien cocher</button>
+        </div>
+        <div id="articlesListeSelection" style="max-height: 40vh; overflow-y: auto; padding-right: 5px;"></div>
+        <div style="background:#f8fafc; padding:15px; border-radius:12px; margin-top:15px; display:flex; justify-content:space-between; align-items:center; border:2px solid var(--border-soft);">
+            <span style="font-weight:bold; color:var(--text-muted);">Total Sélectionné:</span>
+            <span id="selectionTotal" style="font-size:1.5rem; font-weight:800; color:var(--primary-orange);">0.00 DT</span>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn-valider" onclick="validerSelectionPaiement()">Continuer vers Paiement <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </div>
+</div>
+<div id="modalOptionsCaisse" class="modal-overlay">
+    <div class="modal-content" style="max-width: 500px; padding: 0; overflow: hidden; background: white;">
+        <div style="padding: 20px; border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; background: #f8fafc;">
+            <div>
+                <h3 id="caisseOptionsTitle" style="margin: 0; color: var(--primary-green); font-size: 1.4rem;">Produit</h3>
+                <div id="caisseOptionPriceDisplay" style="color: var(--primary-orange); font-weight: 700; font-size: 1rem;">0.00 DT</div>
+            </div>
+            <button class="close-btn" onclick="fermerModalOptionsCaisse()">&times;</button>
+        </div>
+        
+        <div style="padding: 20px; max-height: 50vh; overflow-y: auto;">
+            <div id="caisseSectionVariantes" style="display: none; margin-bottom: 20px;">
+                <div style="font-weight: 800; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 10px;">Préférence (Obligatoire)</div>
+                <div id="caisseOptionsList"></div>
+            </div>
+
+            <div id="caisseSectionSupplements" style="display: none; margin-bottom: 10px;">
+                <div style="font-weight: 800; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 10px;">Extras & Suppléments</div>
+                <div id="caisseSupplementsList"></div>
+            </div>
+        </div>
+
+        <div style="padding: 20px; border-top: 1px solid var(--border-soft);">
+            <button class="btn-valider" onclick="validerOptionsCaisse()" style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+                <span>Ajouter au ticket</span>
+                <span id="caissePrixTotalOptionsBtn" style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 8px;">0.00 DT</span>
+            </button>
+        </div>
+    </div>
+</div>
+<div id="containerModalPaiement"></div>
+
+<div id="ticketCaisse" class="ticket-caisse">
+    <div style="text-align:center; border-bottom:1px dashed black; padding-bottom:6px; margin-bottom:6px;">
+        <div style="font-size:18px; font-weight:bold; font-family: 'Arial', sans-serif;">☕ TA'BIA COFFEE</div>
+        <div style="font-size:11px; margin-top:3px;">23 Av. Souk El-Asr, Tunis</div>
+        <div style="font-size:11px;">Tel: 55 000 000</div>
+        <div style="font-size:11px; font-weight:bold; margin-top:2px;">M.F: 1234567/X/A/M/000</div>
+    </div>
+    <div style="font-size:11px; margin-bottom: 6px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>Date:</span><span id="printDate">---</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>Ticket N°:</span><span id="printNumero">---</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>Table:</span><span id="printTable">---</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:2px;" id="printClientDiv"><span>Client:</span><span id="printClient">---</span></div>
+    </div>
+    <div style="border-top:1px dashed black; margin:6px 0;"></div>
+    <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:11px; margin-bottom: 4px;">
+        <span style="width: 15%;">Qté</span>
+        <span style="width: 55%;">Désignation</span>
+        <span style="width: 30%; text-align:right;">Montant</span>
+    </div>
+    <div id="printArticles" style="font-size:11px;"></div>
+    <div style="border-top:1px dashed black; margin:6px 0;"></div>
+    <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:16px; margin-top:5px;">
+        <span>TOTAL TTC</span><span id="printTotal">0.00 DT</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:4px; color:#333;">
+        <span>Mode:</span><span id="printPaiement" style="font-weight:bold;">ESPECES</span>
+    </div>
+    <div style="text-align:center; margin-top:15px; font-size:12px; font-weight:bold;">Merci de votre visite !</div>
+    <div style="text-align:center; margin-top:5px;">- - - - - - - - - - - - - - - </div>
+</div>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+    /* ========================================================================= */
+    /* 🔥 LA LOGIQUE RESTE STRICTEMENT IDENTIQUE À TON CODE ORIGINAL 🔥 */
+    /* ========================================================================= */
+    const monToken = localStorage.getItem('tabia_caisse_token');
+    if (!monToken) { window.location.href = '/caisse-login.html'; }
+    // ========== INITIALISATION INDEXEDDB ==========
+    localforage.config({
+        name: 'TabiaCaisseDB',
+        storeName: 'caisse_data', // Nom de la table interne
+        description: 'Base de données ultra-rapide pour le mode hors-ligne'
+    });
+
+    async function fetchSecurise(url, options = {}) {
+        if (!options.headers) options.headers = {};
+        options.headers['authorization'] = monToken; 
+        options.headers['Content-Type'] = 'application/json';
+        const reponse = await fetch(url, options);
+        if (reponse.status === 403) { alert("Session expirée."); localStorage.removeItem('tabia_caisse_token'); window.location.href = '/caisse-login.html'; }
+        return reponse;
+    }
+    // 🔥 MOTEUR DE CONVERSION DES UNITÉS ERP
+    const CONVERSIONS = {
+        'mg': 0.001, 'g': 1, 'kg': 1000,
+        'ml': 1, 'cl': 10, 'L': 1000,
+        'cac': 5, 'cas': 15,
+        'u': 1, 'portion': 1
+    };
+
+    window.convertirQuantite = function(valeur, uniteSource, uniteCible) {
+        const facteurSource = CONVERSIONS[uniteSource] || 1;
+        const facteurCible = CONVERSIONS[uniteCible] || 1;
+        return (valeur * facteurSource) / facteurCible;
+    };
+    let tickets = {}; let currentTable = null; let activeCategory = "all"; let produits = [];
+    let derniereTableModal = null; let socket = null; let commandesRecues = []; 
+    let articlesDecomposes = []; let selectedUnits = []; let currentTableSelection = null;
+    let produitEnAttenteCaisse = null;
+    let prixBaseEnAttenteCaisse = 0;
+    let NB_TABLES_MAX = 160;
+    for (let i = 1; i <= 160; i++) tickets[String(i)] = { articles: [], total: 0 };/////////////////////////////////////////nombre de tables/////////////////////////////////////////////////
+    if (!window.commandesTraiteesTickets) { window.commandesTraiteesTickets = new Set(); }
+    // 🔥 MOTEUR ERP CAISSE : Calcule la disponibilité réelle d'un article
+// 🔥 MOTEUR ERP CAISSE : Calcule le stock APRES simulation du ticket en cours (AVEC CONVERSION)
+window.calculerStockReel = function(produit, simulerPanier = true) {
+    let consommation = {};
+    
+    // 1. Détecter si on est sur la caisse ou le tel du client
+    const listeArticles = (typeof panier !== 'undefined') ? panier : (currentTable && tickets[currentTable] ? tickets[currentTable].articles : []);
+    
+    if (simulerPanier && listeArticles.length > 0) {
+        listeArticles.forEach(art => {
+            const isEnvoye = typeof art.envoye !== 'undefined' ? art.envoye : false;
+            
+            // On ne simule que les articles NON envoyés en cuisine
+            if (!isEnvoye) {
+                const qte = parseInt(art.quantite) || 0;
+                
+                // CAS A : L'article est un supplément
+                if (art.isSupplement) {
+                    const parentArt = listeArticles.find(a => String(a.uniqueGroupId) === String(art.parentId));
+                    if (parentArt) {
+                        const parentDB = produits.find(p => String(p.id) === String(parentArt.baseId || parentArt.id) || String(p._id) === String(parentArt.baseId || parentArt.id));
+                        if (parentDB && parentDB.supplements) {
+                            const nomClean = art.nom.replace('+ ', '').trim();
+                            const suppConfig = parentDB.supplements.find(s => s.nom === nomClean || s.nom === art.nom);
+                            
+                            if (suppConfig && suppConfig.ingredientId) {
+                                const ingId = String(suppConfig.ingredientId);
+                                const ingredientDB = produits.find(p => String(p.id) === ingId || String(p._id) === ingId);
+                                const unitStock = ingredientDB ? (ingredientDB.unite || 'g') : 'g';
+                                
+                                // 🔥 CONVERSION DE LA CONSOMMATION VIRTUELLE
+                                const qteConvertie = window.convertirQuantite(Number(suppConfig.quantiteADeduire) || 0, suppConfig.unite || 'g', unitStock);
+                                
+                                if (!consommation[ingId]) consommation[ingId] = 0;
+                                consommation[ingId] += (qteConvertie * qte);
+                            }
+                        }
+                    }
+                } 
+                // CAS B : L'article est un plat/boisson
+                else {
+                    const pDB = produits.find(p => String(p.id) === String(art.baseId || art.id) || String(p._id) === String(art.baseId || art.id));
+                    if (pDB) {
+                        if (pDB.isManufactured && pDB.recipe) {
+                            pDB.recipe.forEach(item => {
+                                const ingId = String(item.ingredientId);
+                                const ingredientDB = produits.find(p => String(p.id) === ingId || String(p._id) === ingId);
+                                const unitStock = ingredientDB ? (ingredientDB.unite || 'g') : 'g';
+                                
+                                // 🔥 CONVERSION DE LA CONSOMMATION VIRTUELLE
+                                const qteConvertie = window.convertirQuantite(Number(item.quantity) || 0, item.unit || 'g', unitStock);
+                                
+                                if (!consommation[ingId]) consommation[ingId] = 0;
+                                consommation[ingId] += (qteConvertie * qte);
+                            });
+                        } else if (!pDB.isManufactured) {
+                            const idDb = String(pDB.id || pDB._id);
+                            if (!consommation[idDb]) consommation[idDb] = 0;
+                            consommation[idDb] += qte;
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // 2. Calcul du stock restant pour le produit demandé
+    if (!produit.isManufactured || !produit.recipe || produit.recipe.length === 0) {
+        const idProd = String(produit.id || produit._id);
+        const dejaConsomme = consommation[idProd] || 0;
+        return produit.stock !== undefined ? Math.max(0, Number(produit.stock) - dejaConsomme) : 999;
+    }
+    
+    let maxRealisable = Infinity;
+    for (let item of produit.recipe) {
+        const ingredient = produits.find(p => String(p.id) === String(item.ingredientId) || String(p._id) === String(item.ingredientId));
+        if (!ingredient) return 0;
+        
+        const stockInitialIng = Number(ingredient.stock) || 0;
+        const unitStock = ingredient.unite || 'g'; 
+        const unitRecette = item.unit || 'g';      
+        
+        // 🔥 CONVERSION POUR LE MAXIMUM RÉALISABLE
+        const qteRecetteConvertie = window.convertirQuantite(Number(item.quantity) || 0, unitRecette, unitStock);
+        
+        const dejaConsomme = consommation[String(item.ingredientId)] || 0;
+        const stockDispo = Math.max(0, stockInitialIng - dejaConsomme);
+
+        const safeQte = qteRecetteConvertie > 0 ? qteRecetteConvertie : 1;
+        
+        const possible = Math.floor(stockDispo / safeQte);
+        if (possible < maxRealisable) maxRealisable = possible;
+    }
+    return maxRealisable === Infinity ? 0 : maxRealisable;
+};
+    function escapeHtml(text) { if (!text) return text; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+    function showNotification(msg, bg = "#1e293b") { 
+        const n = document.createElement("div"); n.className = "notification"; 
+        n.innerHTML = `<i class="fas fa-bell"></i> ${msg}`; 
+        if(bg !== "#1e293b" && bg !== "#3498db") n.style.background = bg; 
+        document.body.appendChild(n); 
+        setTimeout(() => { n.style.opacity = '0'; n.style.transform = 'translate(-50%, -20px)'; setTimeout(() => n.remove(), 300); }, 2500); 
+    }
+
+async function sauvegarderTousLesTickets() { 
+        // 🔥 Sauvegarde dans IndexedDB (ultra-rapide)
+        await localforage.setItem('tabia_caisse_tickets', tickets); 
+        
+        if (currentTable && tickets[currentTable]) {
+            try { await fetchSecurise('/api/tickets-ouverts', { method: 'POST', body: JSON.stringify({ tableNum: currentTable, ticketData: tickets[currentTable] }) }); } catch (e) {}
+        }
+    }    
+
+async function chargerTickets() {
+    try {
+        const res = await fetchSecurise('/api/tickets-ouverts');
+        const ticketsSauves = await res.json();
+        if (ticketsSauves && ticketsSauves.length > 0) {
+            ticketsSauves.forEach(t => { 
+                if (t.tableNum === 'Emporter') return; // On l'ignore !
+                tickets[t.tableNum] = t.ticketData; 
+            });
+            afficherListeTables(); if (currentTable) afficherTicket(); return;
+        }
+    } catch(e) { console.warn("Serveur injoignable, chargement local..."); }
+    
+    try {
+        const saved = await localforage.getItem('tabia_caisse_tickets');
+        if (saved) { 
+            Object.keys(saved).forEach(key => { 
+                if (key === 'Emporter') return; // On l'ignore !
+                tickets[key] = saved[key]; 
+            }); 
+        }
+    } catch(e) {}
+}
+
+async function chargerCatalogue() {
+        try {
+            const res = await fetchSecurise('/api/stock');
+            produits = await res.json();
+            // 🔥 Mise en cache IndexedDB
+            await localforage.setItem('tabia_menu_cache', produits); 
+            renderCategories(); renderProducts();
+        } catch(e) { 
+            showNotification("⚠️ Mode Hors-Ligne", "#f39c12");
+            // 🔥 Lecture depuis IndexedDB
+            const menuSauvegarde = await localforage.getItem('tabia_menu_cache'); 
+            if (menuSauvegarde) { produits = menuSauvegarde; renderCategories(); renderProducts(); } 
+            else { showNotification("❌ Aucun menu en mémoire", "#e74c3c"); }
+        }
+    }
+
+    window.addEventListener('online', syncVentesHorsLigne);
+    let isSyncingOffline = false;
+
+async function syncVentesHorsLigne() {
+        if (isSyncingOffline) return; 
+        
+        const ventesEnAttente = await localforage.getItem('tabia_ventes_offline') || [];
+        if (ventesEnAttente.length === 0) return;
+        
+        isSyncingOffline = true;
+        showNotification(`🔄 Synchronisation de ${ventesEnAttente.length} ventes...`, "#3b82f6");
+        let ventesRestantes = [];
+        
+        for (let vente of ventesEnAttente) {
+            try {
+                // On pousse la vente vers la base de données
+                const res = await fetchSecurise('/api/ventes', { method: 'POST', body: JSON.stringify(vente) });
+                
+                if (res.ok) {
+                    // 🔥 NOUVEAUTÉ : Si la vente réussit, on ordonne au serveur de nettoyer la cuisine !
+                    if (vente.isPartiel && vente.offlineOrderIds) {
+                        await fetchSecurise('/api/commandes/partiel-ids', { method: 'PUT', body: JSON.stringify({ orderIds: vente.offlineOrderIds, articlesRestants: vente.articlesRestantsOffline }) });
+                    } else if (!vente.isPartiel) {
+                        if (vente.offlineTable && vente.offlineTable.startsWith('Fidele_') && vente.offlineOrderIds) {
+                            for (let oid of vente.offlineOrderIds) { await fetchSecurise(`/api/commandes/${oid}/statut`, { method: 'PUT', body: JSON.stringify({ statut: 'paye' }) }); }
+                        } else if (vente.offlineTable && vente.offlineTable !== 'Emporter') {
+                            await fetchSecurise(`/api/commandes/table/${vente.offlineTable}/paye`, { method: 'PUT' });
+                        }
+                    }
+                } else {
+                    ventesRestantes.push(vente); 
+                }
+            } catch (e) { ventesRestantes.push(vente); }
+        }
+        
+        await localforage.setItem('tabia_ventes_offline', ventesRestantes);
+        isSyncingOffline = false;
+        if (ventesRestantes.length === 0) showNotification("✅ Ventes synchronisées", "#10b981");
+    }
+
+function ajouterAuTicket(tableNum, produit, updateUI = true, fromServer = false) {
+        if (!tickets[tableNum]) tickets[tableNum] = { articles: [], total: 0, orderIds: [] };
+        const ticket = tickets[tableNum];
+        const prixSecurise = parseFloat(produit.prix) || 0;
+        const qteSecurise = parseInt(produit.quantite) || 1;
+        
+        const isEnvoye = fromServer ? true : (produit.envoye || false);
+
+        const existing = ticket.articles.find(a => 
+            (String(a.id) === String(produit.id) || a.nom === produit.nom) && 
+            (a.variante || null) === (produit.variante || null) &&
+            (a.envoye === isEnvoye) // Sécurité anti-mélange
+        );
+
+        if (existing) {
+            existing.quantite += qteSecurise;
+        } else {
+            ticket.articles.push({ ...produit, quantite: qteSecurise, prix: prixSecurise, envoye: isEnvoye });
+        }
+        
+        ticket.total = ticket.articles.reduce((s, a) => {
+    const prix = parseFloat(a.prix) || 0;
+    const qte = parseInt(a.quantite) || 1;
+    return s + (prix * qte);
+}, 0);
+        sauvegarderTousLesTickets();
+        if (updateUI) { if (String(currentTable) === String(tableNum)) afficherTicket(); afficherListeTables(); }
+    }
+
+// Verrou de sécurité global pour éviter les doubles clics rapides
+window.isModifyingQuantity = false;
+
+async function modifierQuantite(tableNum, produitId, variante, delta, isEnvoye, uniqueGroupId = null) {
+    if (window.isModifyingQuantity) return;
+    
+    const ticket = tickets[tableNum]; 
+    if (!ticket) return;
+    
+    const index = ticket.articles.findIndex(a => {
+        if (uniqueGroupId) {
+            return String(a.uniqueGroupId) === String(uniqueGroupId) && a.envoye === isEnvoye;
+        }
+        return String(a.id) === String(produitId) && (a.variante || null) === (variante || null) && a.envoye === isEnvoye;
+    });
+    
+    if (index !== -1) {
+        window.isModifyingQuantity = true; 
+        const article = ticket.articles[index]; 
+        const nouvelleQuantite = article.quantite + delta;
+
+// --- 1. SÉCURITÉ AJOUT (+) ---
+        if (delta > 0 && !article.isSupplement) {
+            const produitDB = produits.find(p => String(p.id) === String(article.baseId || article.id) || String(p._id) === String(article.baseId || article.id));
+            if (produitDB) {
+                // A. Vérif Stock du Plat Principal
+                const dispo = window.calculerStockReel(produitDB, true); 
+                if (dispo < delta) {
+                    showNotification("❌ Stock insuffisant pour ce plat", "#ef4444");
+                    window.isModifyingQuantity = false;
+                    return; 
+                }
+
+                // B. Vérif Stock des Suppléments rattachés (AVEC CONVERSION)
+                const sesSupplements = ticket.articles.filter(s => String(s.parentId) === String(article.uniqueGroupId));
+                for (let supp of sesSupplements) {
+                    const configSupp = produitDB.supplements?.find(s => s.nom === supp.nom.replace('+ ', '').trim());
+                    if (configSupp && configSupp.ingredientId) {
+                        const ingDB = produits.find(p => String(p.id) === String(configSupp.ingredientId) || String(p._id) === String(configSupp.ingredientId));
+                        if (ingDB) {
+                            const stockIngRestant = window.calculerStockReel(ingDB, true);
+                            const qteBase = parseFloat(configSupp.quantiteADeduire) || 0;
+                            
+                            // 🔥 CONVERSION DE L'EXTRA
+                            const unitSupp = configSupp.unite || 'g';
+                            const unitStock = ingDB.unite || 'g';
+                            const qteConvertie = window.convertirQuantite(qteBase, unitSupp, unitStock);
+
+                            if (stockIngRestant < (qteConvertie * delta)) {
+                                showNotification(`❌ Stock insuffisant pour l'extra : ${supp.nom}`, "#ef4444");
+                                window.isModifyingQuantity = false;
+                                return; // On bloque tout l'ajout
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        // --- 2. LOGIQUE DE SUPPRESSION / DIMINUTION (-) ---
+        // Si l'article est déjà en cuisine (isEnvoye) et qu'on diminue (delta < 0)
+        if (isEnvoye && delta < 0) {
+            const msgConfirm = (nouvelleQuantite <= 0) 
+                ? "⚠️ Annuler totalement cet article en cuisine ?" 
+                : `⚠️ Réduire la quantité à ${nouvelleQuantite} en cuisine ?`;
+
+            if (confirm(msgConfirm)) {
+                try {
+                    // 🔥 ON APPELLE LE SERVEUR SYSTÉMATIQUEMENT pour mettre à jour le stock et le comptoir
+                    const response = await fetchSecurise('/api/commandes/annuler-article-unique', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            orderId: article.cmdId,
+                            uniqueGroupId: article.uniqueGroupId
+                        })
+                    });
+                    if (!response.ok) throw new Error();
+                    showNotification("✅ Cuisine mise à jour");
+                } catch (e) {
+                    showNotification("❌ Erreur serveur", "error");
+                    window.isModifyingQuantity = false;
+                    return;
+                }
+            } else {
+                window.isModifyingQuantity = false;
+                return;
+            }
+        }
+
+        // --- 3. MISE À JOUR LOCALE DU TICKET ---
+        if (nouvelleQuantite <= 0) {
+            // Suppression complète (Plat + Suppléments)
+            ticket.articles = ticket.articles.filter(a => 
+                !(String(a.uniqueGroupId) === String(article.uniqueGroupId)) &&
+                !(String(a.parentId) === String(article.uniqueGroupId))
+            );
+        } else {
+            // Simple diminution ou augmentation
+            article.quantite = nouvelleQuantite;
+            // On synchronise les suppléments pour qu'ils suivent le plat
+            if (!article.isSupplement) {
+                ticket.articles.forEach(a => {
+                    if (String(a.parentId) === String(article.uniqueGroupId)) {
+                        a.quantite = nouvelleQuantite;
+                    }
+                });
+            }
+        }
+        
+        // Finalisation
+        ticket.total = ticket.articles.reduce((sum, a) => sum + (parseFloat(a.prix) * a.quantite), 0);
+        await sauvegarderTousLesTickets();
+        
+        if (String(currentTable) === String(tableNum)) {
+            afficherTicket();
+            if (typeof renderProducts === 'function') renderProducts();
+        }
+        afficherListeTables();
+        
+        setTimeout(() => { window.isModifyingQuantity = false; }, 100);
+    }
+}
+    async function nettoyerCommandesCuisine(tableNum) {
+        try {
+            await fetchSecurise(`/api/commandes/table/${tableNum}/paye`, { method: 'PUT' });
+            if (String(derniereTableModal) === String(tableNum)) { afficherCommandesTable(tableNum); }
+        } catch (error) {}
+    }
+
+async function viderTicket(tableNum, confirmDialogue = true) {
+    const ticket = tickets[tableNum];
+    if (!ticket || ticket.articles.length === 0) {
+        // Nettoyage des tables virtuelles vides
+        if (String(tableNum).startsWith('LOCAL_EMP_') || tableNum === 'Direct') {
+            delete tickets[tableNum];
+            currentTable = null;
+            afficherListeTables();
+            afficherTicket();
+        }
+        return;
+    }
+
+    const confirmMsg = `⚠️ Voulez-vous ANNULER le ticket de la Table ${tableNum} ?\n\n` +
+                       `- Les plats non-envoyés seront effacés.\n` +
+                       `- Les plats en attente reviendront en stock.\n` +
+                       `- Les plats déjà en préparation seront perdus.`;
+
+    if (!confirmDialogue || confirm(confirmMsg)) {
+        try {
+            // 1. Récupération des IDs des commandes (Caisse + Client)
+            const orderIdsAAnnuler = ticket.orderIds || [];
+
+            // 2. Traitement de la logique de stock sur le serveur
+            if (orderIdsAAnnuler.length > 0) {
+                await fetchSecurise('/api/commandes/annuler-logique', {
+                    method: 'POST',
+                    body: JSON.stringify({ orderIds: orderIdsAAnnuler })
+                });
+            }
+
+            // 3. Reset local (Nettoyage de l'écran)
+            const isTicketVirtuel = String(tableNum).startsWith('Fidele_') || 
+                                   String(tableNum).startsWith('WEB_') || 
+                                   String(tableNum).startsWith('LOCAL_EMP_') || 
+                                   tableNum === 'Direct';
+
+            if (isTicketVirtuel) {
+                delete tickets[tableNum];
+                currentTable = null;
+            } else {
+                tickets[tableNum] = { articles: [], total: 0, orderIds: [] };
+                
+                // On notifie le serveur que la table est libre
+                await fetchSecurise('/api/tickets-ouverts', { 
+                    method: 'POST', 
+                    body: JSON.stringify({ tableNum: tableNum, ticketData: { articles: [], total: 0 } }) 
+                });
+
+                // 🔥 LA PARTIE REFRESH A ÉTÉ SUPPRIMÉE ICI :
+                // Le code QR reste le même pour le prochain client.
+            }
+
+            sauvegarderTousLesTickets();
+            afficherListeTables();
+            afficherTicket();
+            
+            // 4. Rafraîchir le stock affiché
+            if (typeof chargerCatalogue === 'function') await chargerCatalogue();
+            
+            showNotification("🚫 Ticket annulé (Code QR conservé)", "#34495e");
+
+        } catch (error) {
+            console.error("Erreur vidage:", error);
+            showNotification("❌ Échec de l'annulation", "error");
+        }
+    }
+}
+window.creerEmporterLocal = function() {
+    let num = 1;
+    // On trouve le premier numéro disponible pour ce client comptoir
+    while(tickets['LOCAL_EMP_' + num]) num++;
+    const key = 'LOCAL_EMP_' + num;
+    
+    // On crée son ticket temporaire
+    tickets[key] = { articles: [], total: 0, orderIds: [], label: "Client " + num };
+    selectionnerTable(key);
+};
+window.ouvrirVenteDirecte = function() {
+    const key = 'Direct';
+    if (!tickets[key]) {
+        // Crée un ticket instantané "Vente Directe"
+        tickets[key] = { articles: [], total: 0, orderIds: [], label: "Vente Directe" };
+    }
+    selectionnerTable(key);
+};
+    function selectionnerTable(tableNum) { currentTable = String(tableNum); afficherTicket(); afficherListeTables(); }
+async function appliquerBranding() {
+    try {
+        // 1. On récupère les réglages depuis ton API /api/branding
+        const response = await fetch('/api/branding');
+        const config = await response.json();
+
+        if (config) {
+            // 2. Mise à jour du Nom du café
+            document.getElementById('dynamicName').innerText = config.nomCafe || "SARBINI";
+
+            // 3. Mise à jour du Slogan (Coffee Shop, Bar, etc.)
+            document.getElementById('dynamicSlogan').innerText = config.sloganCafe || "";
+
+            // 4. Mise à jour du Logo
+            if (config.logoUrl) {
+                document.getElementById('dynamicLogo').src = config.logoUrl;
+            }
+            if (config.nombreTables) { 
+                NB_TABLES_MAX = parseInt(config.nombreTables); 
+                afficherListeTables(); 
+            }
+
+
+        }
+    } catch (error) {
+        console.error("Erreur lors du chargement du branding:", error);
+    }
+}
+
+// Lancer la fonction au chargement de la page
+window.onload = appliquerBranding;
+async function envoyerEnCuisine() {
+    if (!currentTable) return showNotification("❌ Sélectionnez une table", "#ef4444");
+    const ticket = tickets[currentTable];
+    if (!ticket.articles.length) return showNotification("❌ Le ticket est vide", "#ef4444");
+
+    const articlesAEnvoyer = ticket.articles.filter(a => !a.envoye);
+    if (articlesAEnvoyer.length === 0) return showNotification("✅ Déjà envoyés", "#3b82f6");
+
+    if (!navigator.onLine) {
+        return showNotification("📶 Hors-ligne : Impossible d'envoyer en cuisine", "#ef4444");
+    }
+
+    const btnCuisine = document.getElementById('envoyerCuisineBtn');
+    const originalHtml = btnCuisine.innerHTML;
+    btnCuisine.disabled = true;
+    btnCuisine.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...';
+    btnCuisine.style.opacity = "0.7";
+
+    let nomTableServeur = currentTable; 
+    let nomClientFidele = null;
+
+    if (currentTable.startsWith('Fidele_')) { 
+        nomTableServeur = ticket.numeroTableOrigine || 'Emporter'; 
+        nomClientFidele = ticket.label.split(' (')[0]; 
+    } else if (currentTable.startsWith('LOCAL_EMP_') || currentTable === 'Direct') {
+        nomTableServeur = 'Emporter';
+        nomClientFidele = 'Caisse';
+    } else if (currentTable.startsWith('WEB_')) {
+        nomTableServeur = 'Emporter';
+        nomClientFidele = currentTable; 
+    }
+
+    window.tablesEnAttenteEnvoi = window.tablesEnAttenteEnvoi || new Set();
+    window.tablesEnAttenteEnvoi.add(currentTable);
+
+    try {
+        const response = await fetchSecurise('/api/commandes', {
+            method: 'POST', 
+            body: JSON.stringify({ 
+                articles: articlesAEnvoyer.map(a => ({ 
+                    id: a.id, 
+                    nom: a.variante ? `${a.nom} (${a.variante})` : a.nom, 
+                    prix: a.prix, 
+                    quantite: a.quantite,
+                    isSupplement: a.isSupplement,             
+                    uniqueGroupId: a.uniqueGroupId,          
+                    parentId: a.parentId                     
+                })), 
+                numeroTable: nomTableServeur, clientName: nomClientFidele, clientId: null,
+                codeAuth: "00000", methodePaiement: "sur_place"
+            })
+        });
+        
+        if (response.ok) { 
+            const data = await response.json();
+            const newId = data.id || data._id;
+            showNotification(`👨‍🍳 Articles envoyés en cuisine !`, "#e67e22"); 
+            
+            // Transformation du ticket local
+            if (currentTable.startsWith('LOCAL_EMP_') || currentTable === 'Direct') {
+                const newKey = 'WEB_' + newId;
+                tickets[newKey] = { ...ticket, label: (currentTable === 'Direct' ? '⚡ Direct' : `Comptoir #${data.numero}`) };
+                tickets[newKey].orderIds = [newId];
+                window.commandesTraiteesTickets.add(newId);
+                
+                tickets[newKey].articles.forEach(a => { 
+                    if (!a.envoye) { 
+                        a.envoye = true; 
+                        a.pret = false;      
+                        a.cmdId = newId;     
+                    } 
+                });
+                
+                try { await fetchSecurise('/api/tickets-ouverts', { method: 'POST', body: JSON.stringify({ tableNum: currentTable, ticketData: { articles: [], total: 0 } }) }); } catch(e){}
+
+                delete tickets[currentTable];
+                currentTable = newKey;
+                window.tablesEnAttenteEnvoi.add(newKey);
+            } else {
+                if (!ticket.orderIds) ticket.orderIds = [];
+                if (newId) ticket.orderIds.push(newId);
+                
+                ticket.articles.forEach(a => { 
+                    if (!a.envoye) { 
+                        a.envoye = true; 
+                        a.pret = false;      
+                        a.cmdId = newId;     
+                    } 
+                });
+            }
+
+            sauvegarderTousLesTickets(); 
+            afficherTicket(); 
+            afficherListeTables();
+            renderProducts(); // 🔥 Force le rafraîchissement visuel de la grille après l'envoi
+            
+        } else { 
+            const errData = await response.json(); 
+            showNotification("❌ " + (errData.error || "Refusé par le serveur"), "#ef4444"); 
+        }
+    } catch (error) { 
+        showNotification("❌ Erreur réseau : Requête annulée", "#ef4444"); 
+    } finally {
+        btnCuisine.disabled = false;
+        btnCuisine.innerHTML = originalHtml;
+        btnCuisine.style.opacity = "1";
+
+        setTimeout(() => {
+            if (window.tablesEnAttenteEnvoi) {
+                window.tablesEnAttenteEnvoi.delete(currentTable);
+                if (nomClientFidele && nomClientFidele.startsWith('WEB_')) window.tablesEnAttenteEnvoi.delete(nomClientFidele);
+            }
+        }, 2000);
+    }
+}
+function afficherListeTables() {
+    const container = document.getElementById('tablesGrid'); const countSpan = document.getElementById('tablesCount');
+    if (!container) return; let actives = 0, html = '';
+    
+    // 1. Tables Normales
+    for (let i = 1; i <= NB_TABLES_MAX; i++) {
+        const tableStr = String(i); const ticket = tickets[tableStr]; const hasItems = ticket && ticket.articles.length > 0;
+        if (hasItems) actives++;
+        html += `<div class="table-wrapper"><button type="button" class="table-btn ${currentTable === tableStr ? 'active' : ''} ${hasItems ? 'has-items' : ''}" onclick="selectionnerTable('${tableStr}')"><span class="table-num">Table ${i}</span><span class="table-total">${hasItems ? ticket.total.toFixed(2) + ' DT' : '-'}</span></button><button type="button" onclick="afficherCommandesTable('${tableStr}'); event.stopPropagation();" class="details-btn"><i class="fas fa-bell"></i></button></div>`;
+    }
+
+    // 2. Séparation visuelle
+    html += `<div style="grid-column: 1 / -1; height: 1px; background: #e2e8f0; margin: 10px 0;"></div>`;
+
+    // 3. Boutons virtuels (Fidèles, Web, Comptoir, Direct)
+    Object.keys(tickets).forEach(key => {
+        if (key.startsWith('Fidele_') || key.startsWith('WEB_') || key.startsWith('LOCAL_EMP_') || key === 'Direct') {
+            const customTicket = tickets[key]; const hasItems = customTicket.articles.length > 0;
+            if (hasItems || currentTable === key) {
+                if (hasItems) actives++;
+                
+                let color = '#3b82f6'; let icon = '🛍️'; let texte = customTicket.label;
+                if (key.startsWith('Fidele_')) { color = '#e67e22'; icon = '⭐'; }
+                if (key.startsWith('LOCAL_EMP_')) { color = '#10b981'; icon = '🚶'; texte = 'Comptoir ' + key.split('_')[2]; }
+                if (key === 'Direct') { color = '#ef4444'; icon = '⚡'; texte = 'Direct'; } // Vente directe en rouge
+
+                html += `<div class="table-wrapper"><button type="button" class="table-btn ${currentTable === key ? 'active' : ''} has-items" onclick="selectionnerTable('${key}')" style="border-color:${color};"><span class="table-num" style="font-size:0.85rem; color:${color}; margin-bottom:5px;">${icon} ${escapeHtml(texte)}</span><span class="table-total">${customTicket.total.toFixed(2)} DT</span></button></div>`;
+            } else if (!hasItems && currentTable !== key) { delete tickets[key]; }
+        }
+    });
+    
+    container.innerHTML = html; if (countSpan) countSpan.innerText = `${actives} actives`;
+}
+
+window.afficherTicket = function() {
+    const itemsDiv = document.getElementById('ticketItemsList'); 
+    const totalSpan = document.getElementById('ticketTotal'); 
+    const countSpan = document.getElementById('articleCount'); 
+    const labelSpan = document.getElementById('currentTableLabel');
+    
+    if (!currentTable) { 
+        itemsDiv.innerHTML = '<div class="empty-message"><i class="fas fa-shopping-basket" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 10px;"></i>Sélectionnez une table</div>'; 
+        totalSpan.innerText = "0.00 DT"; countSpan.innerText = "0 art."; labelSpan.innerText = "-"; return; 
+    }
+    
+    const ticket = tickets[currentTable];
+    
+    if (currentTable.startsWith('Fidele_') || currentTable.startsWith('WEB_')) labelSpan.innerText = `${ticket.label}`; 
+    else if (currentTable.startsWith('LOCAL_EMP_')) labelSpan.innerText = `🚶 Client Comptoir`; 
+    else if (currentTable === 'Direct') labelSpan.innerText = `⚡ Vente Directe`; 
+    else labelSpan.innerText = `Table ${currentTable}`;
+    
+    if (!ticket || !ticket.articles || ticket.articles.length === 0) { 
+        itemsDiv.innerHTML = '<div class="empty-message"><i class="fas fa-trash-alt" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 10px;"></i>Ticket vide</div>'; 
+        totalSpan.innerText = "0.00 DT"; countSpan.innerText = "0 art."; return; 
+    }
+    
+    let totalArts = 0, html = '';
+    const platsPrincipaux = ticket.articles.filter(a => !a.isSupplement && !(a.nom && a.nom.startsWith('+')));
+    
+    platsPrincipaux.forEach((item) => {
+        const prix = parseFloat(item.prix) || 0; 
+        const qte = parseInt(item.quantite) || 1; 
+        const itemTotal = prix * qte; 
+        totalArts += qte; 
+        
+        const varianteVar = item.variante ? `'${item.variante.replace(/'/g, "\\'")}'` : 'null'; 
+        const envoyeVar = item.envoye ? 'true' : 'false';
+        const groupId = item.uniqueGroupId ? `'${item.uniqueGroupId}'` : 'null';
+        
+        let badgeCuisine = '';
+        let lockIcon = '';
+        let zoneAction = ''; 
+
+        // 🔥 BOUTON POUBELLE (Avec stopPropagation et groupId)
+        const btnTrash = `
+            <button onclick="event.stopPropagation(); modifierQuantite('${currentTable}', '${item.id}', ${varianteVar}, -1, ${envoyeVar}, ${groupId})" 
+                    style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:1.2rem; margin-right:15px; display:flex; align-items:center;" 
+                    title="Supprimer">
+                <i class="fas ${item.envoye ? 'fa-minus-circle' : 'fa-trash-alt'}"></i>
+            </button>`;
+
+        if (!item.envoye) {
+            badgeCuisine = `<span style="background:#fee2e2; color:#b91c1c; font-size:0.7rem; padding:2px 6px; border-radius:4px; margin-left:5px;">Nouveau</span>`;
+            zoneAction = `
+                <div style="display:flex; align-items:center;">
+                    ${btnTrash}
+                    <div class="qty-control">
+                        <button type="button" onclick="event.stopPropagation(); modifierQuantite('${currentTable}', '${item.id}', ${varianteVar}, -1, false, ${groupId})"><i class="fas fa-minus"></i></button>
+                        <span>${qte}</span>
+                        <button type="button" onclick="event.stopPropagation(); modifierQuantite('${currentTable}', '${item.id}', ${varianteVar}, 1, false, ${groupId})"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>`;
+        } else if (!item.pret && item.cmdId) {
+            badgeCuisine = `<span style="background:#fef3c7; color:#d97706; font-size:0.7rem; padding:2px 6px; border-radius:4px; margin-left:5px;"><i class="fas fa-fire fa-fade"></i> En cuisine</span>`;
+            lockIcon = `<i class="fas fa-lock" style="color:#d97706; font-size:0.9rem; margin-right:6px;"></i>`;
+            zoneAction = `<div style="display:flex; align-items:center;">${btnTrash} <span style="font-weight:900; font-size:1.1rem; color:#d97706; margin-left:10px;">${qte}x</span></div>`;
+        } else {
+            badgeCuisine = `<span style="background:#dcfce7; color:#166534; font-size:0.7rem; padding:2px 6px; border-radius:4px; margin-left:5px;"><i class="fas fa-check-double"></i> Prêt</span>`;
+            zoneAction = `<div style="display:flex; align-items:center;">${btnTrash} <span style="font-weight:900; font-size:1.1rem; color:#166534; margin-left:10px;">${qte}x</span></div>`;
+        }
+
+        const mesSupps = ticket.articles.filter(s => (s.isSupplement || (s.nom && s.nom.startsWith('+'))) && s.parentId === item.uniqueGroupId);
+
+        html += `<div class="ticket-item" style="border-bottom: ${mesSupps.length > 0 ? 'none' : '1px solid #f1f5f9'};">
+                    <div class="item-info">
+                        <div class="item-name">${lockIcon}${escapeHtml(item.nom)} ${item.variante ? ` <span style="font-size:0.75rem; color:var(--primary-orange);">(${item.variante})</span>` : ''} ${badgeCuisine}</div>
+                        <div class="item-price">${prix.toFixed(2)} DT / u</div>
+                    </div>
+                    <div class="item-actions">
+                        ${zoneAction}
+                        <div class="item-total-price" style="margin-left:15px;">${itemTotal.toFixed(2)}</div>
+                    </div>
+                 </div>`;
+
+        mesSupps.forEach(supp => {
+            const suppTotal = (parseFloat(supp.prix) * supp.quantite).toFixed(2);
+            html += `<div class="ticket-item" style="padding-left: 25px; font-size: 0.9rem; color: var(--text-muted); border-bottom: none; padding-top: 4px; padding-bottom: 4px;">
+                        <div class="item-info">
+                            <div class="item-name"><i class="fas fa-level-up-alt fa-rotate-90" style="margin-right:5px; color:#cbd5e1;"></i> ${escapeHtml(supp.nom.replace('+ ', ''))}</div>
+                        </div>
+                        <div class="item-actions">
+                            <div class="item-total-price" style="font-size: 0.9rem;">+${suppTotal}</div>
+                        </div>
+                     </div>`;
+        });
+
+        if (mesSupps.length > 0) html += `<div style="border-bottom: 1px solid #f1f5f9; width: 100%; margin-top: 4px;"></div>`;
+    });
+    
+    itemsDiv.innerHTML = html; 
+    totalSpan.innerText = ticket.total.toFixed(2) + " DT"; 
+    countSpan.innerText = totalArts + " art.";
+}
+
+function renderCategories() {
+        const container = document.getElementById('categoriesContainer');
+        const labels = { cafe: "☕ Cafés", the: "🫖 Thés", boissons: "🍹 Boissons", dessert: "🍰 Desserts", sale: "🥪 Salé", sandwish: "🥪 Sandwiches",chicha: "💨 Chichas",Ma9loub: "🌮 ma9loub",Pizza: "🍕 Pizza",BagetteFarci: "🥖 Bagette Farci",Tacos: "🌯 Tacos",Burger: "🍔 Burger",Crepes: "🦪Crepes",plats: "🍽 Plats",Pasta: "🍝 Pasta",Libanai: "🌯 Libanai" }; 
+        const cats = new Set(); 
+        
+        // 🔥 CORRECTION : On exclut formellement les matières premières et les suppléments des onglets
+        produits.forEach(p => { 
+            if(p.categorie && p.categorie !== 'supplement' && p.categorie !== 'matiere') cats.add(p.categorie); 
+        });
+        
+        let html = `<button type="button" class="cat-btn ${activeCategory === 'all' ? 'active' : ''}" data-cat="all">Tout</button>`;
+        Array.from(cats).forEach(cat => { html += `<button type="button" class="cat-btn ${activeCategory === cat ? 'active' : ''}" data-cat="${cat}">${labels[cat] || cat}</button>`; });
+        container.innerHTML = html;
+        document.querySelectorAll('.cat-btn').forEach(btn => btn.addEventListener('click', () => { activeCategory = btn.dataset.cat; renderCategories(); renderProducts(); }));
+    }
+
+function renderProducts() {
+    const grid = document.getElementById('productsGrid'); 
+    if (!grid) return;
+
+    // 🔥 CORRECTION : Le catalogue global de la caisse ne doit jamais contenir les matières ni les suppléments
+    let produitsVendables = produits.filter(p => p.categorie !== 'supplement' && p.categorie !== 'matiere');
+    
+    let filtered = activeCategory === "all" ? produitsVendables : produitsVendables.filter(p => p.categorie === activeCategory);
+    
+    if (!filtered.length) { 
+        grid.innerHTML = '<div class="empty-message" style="grid-column: 1/-1;">Aucun produit</div>'; 
+        return; 
+    }
+        
+    grid.innerHTML = filtered.map(p => { 
+        // 🔥 CORRECTION ERP : On utilise le stock calculé
+        const stockActuel = window.calculerStockReel(p, true);
+        const stockColor = stockActuel <= 0 ? 'color: var(--danger); font-weight: bold;' : 'color: var(--text-muted);'; 
+        
+        // LOGIQUE VISUELLE PROMO
+        const prixNormal = parseFloat(p.prix || 0).toFixed(2);
+        const prixPromo = parseFloat(p.prixPromo || 0).toFixed(2);
+        
+        const affichagePrix = (p.prixPromo > 0) 
+            ? `<s style="font-size:0.75rem; color:#94a3b8;">${prixNormal}</s> <span style="color:#e74c3c; font-weight:800;">${prixPromo} DT</span>`
+            : `<span style="font-weight:800;">${prixNormal} DT</span>`;
+
+        // Si c'est un produit à recette, on met un petit icône visuel
+        const iconeRecette = p.isManufactured ? `<i class="fas fa-blender" style="font-size:0.6rem; color:#8b5cf6;"></i> ` : '';
+
+        return `<div class="product-card" data-id="${p.id || p._id}" style="opacity: ${stockActuel <= 0 ? '0.5' : '1'};">
+                    <div style="font-size: 0.75rem; font-weight:600; margin-bottom:auto; ${stockColor}">${iconeRecette}Stock: ${stockActuel}</div>
+                    <div class="product-name">${escapeHtml(p.nom)}</div>
+                    <div class="product-price">${affichagePrix}</div>
+                </div>`; 
+    }).join('');
+        
+    // --- ACTION AU CLIC SUR UN PRODUIT (Sécurisée ERP) ---
+    document.querySelectorAll('.product-card').forEach(card => card.addEventListener('click', (e) => { 
+        if (!currentTable) return showNotification("❌ Sélectionnez une table", "#ef4444"); 
+        
+        const idProd = card.dataset.id;
+        const produitFull = produits.find(p => String(p.id) === String(idProd) || String(p._id) === String(idProd));
+        
+        // 🔥 CORRECTION ERP : On vérifie la rupture selon le stock virtuel
+        const stockActuel = window.calculerStockReel(produitFull);
+        if (!produitFull || (stockActuel <= 0 && produitFull.stock !== undefined)) {
+            showNotification("❌ Produit en rupture de stock (Vérifiez les ingrédients)", "var(--danger)");
+            return;
+        }
+
+        // Détection automatique : Est-ce un produit complexe ?
+        const aDesVariantes = produitFull.variantes && produitFull.variantes.trim() !== "";
+        const aDesSupplements = produitFull.supplements && produitFull.supplements.length > 0;
+
+        if (aDesVariantes || aDesSupplements) {
+            ouvrirModalOptionsCaisse(produitFull); // Ouvre la fenêtre pour choisir
+        } else {
+            ajouterProduitCaisse(produitFull, null, []); // Ajout instantané
+            if(navigator.vibrate) navigator.vibrate(20); // Retour tactile
+        }
+    }));
+}
+window.ouvrirModalOptionsCaisse = function(produit) {
+    produitEnAttenteCaisse = produit;
+    
+    // 1. Définition du prix de base (Priorité à la Promo)
+    prixBaseEnAttenteCaisse = (produit.prixPromo && produit.prixPromo > 0) 
+        ? parseFloat(produit.prixPromo) 
+        : parseFloat(produit.prix);
+    
+    let htmlContent = `
+        <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-soft); background: #f8fafc; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+                <h3 style="margin: 0; color: var(--primary-green); font-size: 1.3rem;">${escapeHtml(produit.nom)}</h3>
+                <div id="caisseOptionPriceDisplay" style="color: var(--primary-orange); font-weight: 800; font-size: 1.1rem;">${prixBaseEnAttenteCaisse.toFixed(2)} DT</div>
+            </div>
+            <button class="close-btn" onclick="fermerModalOptionsCaisse()">&times;</button>
+        </div>
+        <div style="padding: 20px; overflow-y: auto; max-height: 55vh;">
+    `;
+
+    // 2. Variantes
+    if (produit.variantes && produit.variantes.trim() !== "") {
+        const groupes = produit.variantes.split('|');
+        htmlContent += groupes.map((groupeStr, gIdx) => {
+            const match = groupeStr.match(/(.*)\[(.*)\]/);
+            if (!match) return '';
+            let titre = match[1].replace('*', '').trim();
+            const estMultiple = match[1].includes('*');
+            return `
+                <div style="margin-bottom:15px;">
+                    <div style="font-weight:800; font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">${titre}</div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                        ${match[2].split(',').map((opt, oIdx) => `
+                            <label style="cursor:pointer;">
+                                <input type="${estMultiple ? 'checkbox' : 'radio'}" name="caisse_variant_group_${gIdx}" value="${opt.trim()}" style="display:none;" ${(!estMultiple && oIdx === 0) ? 'checked' : ''}>
+                                <div class="caisse-selectable-card" style="padding:10px; text-align:center; font-size:0.9rem;">${opt.trim()}</div>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+// 3. Suppléments avec Logique de Prix Promo
+    if (produit.supplements && produit.supplements.length > 0) {
+        htmlContent += `<div style="font-weight:800; font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; margin:15px 0 8px 0;">Extras</div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">`;
+        htmlContent += produit.supplements.map(supp => {
+            const ref = produits.find(p => String(p.id) === String(supp.ingredientId || supp.id) || String(p._id) === String(supp.ingredientId || supp.id));
+            
+            // 🔥 CORRECTION ERP : Application de la conversion pour bloquer le supplément
+            let estRupture = false;
+            if (ref) {
+                const stockRestant = window.calculerStockReel(ref, true); 
+                const qteBase = parseFloat(supp.quantiteADeduire) || 0;
+                const unitSupp = supp.unite || 'g';
+                const unitStock = ref.unite || 'g';
+                const qteConvertie = window.convertirQuantite(qteBase, unitSupp, unitStock);
+
+                if (stockRestant < qteConvertie) estRupture = true;
+            }
+            
+            // 🔥 LA CORRECTION : On lit la promo configurée POUR LE SUPPLÉMENT, pas pour le produit isolé !
+            const pNormal = parseFloat(supp.prix || 0);
+            const pPromo = parseFloat(supp.prixPromo || 0); 
+            const prixFinal = pPromo > 0 ? pPromo : pNormal;
+
+            return `
+                <label style="cursor: ${estRupture ? 'not-allowed' : 'pointer'}; opacity: ${estRupture ? '0.5' : '1'};">
+                    <input type="checkbox" name="caisseSuppOption" value="${prixFinal}" data-id="${supp.ingredientId || supp.id || ''}" data-nom="${supp.nom}" style="display:none;" ${estRupture ? 'disabled' : ''} onchange="mettreAJourTotalModalCaisse()">
+                    <div class="caisse-selectable-card ${estRupture ? 'disabled' : ''}" style="padding:10px; flex-direction:column; align-items:center;">
+                        <span style="font-size:0.85rem;">+ ${escapeHtml(supp.nom)}</span>
+                        ${estRupture ? '<span class="caisse-rupture-txt">ÉPUISÉ</span>' : `<span style="font-weight:800; color:var(--success); font-size:0.8rem;">+${prixFinal.toFixed(2)} DT</span>`}
+                    </div>
+                </label>`;
+        }).join('');
+        htmlContent += `</div>`;
+    }
+
+    htmlContent += `</div><div style="padding: 15px 20px; border-top: 1px solid #eee;">
+        <button class="btn-valider" onclick="validerOptionsCaisse()" style="width:100%; display:flex; justify-content:space-between; align-items:center; padding:18px;">
+            <span>Ajouter au ticket</span>
+            <span id="caissePrixTotalOptionsBtn" style="background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:8px;">0.00 DT</span>
+        </button>
+    </div>`;
+
+    const modal = document.getElementById("modalOptionsCaisse");
+    modal.querySelector(".modal-content").innerHTML = htmlContent;
+    modal.querySelector(".modal-content").style.padding = "0";
+    mettreAJourTotalModalCaisse();
+    modal.classList.add('active');
+};
+
+    window.mettreAJourTotalModalCaisse = function() {
+        let total = prixBaseEnAttenteCaisse;
+        document.querySelectorAll('input[name="caisseSuppOption"]:checked').forEach(box => total += parseFloat(box.value) || 0);
+        document.getElementById("caissePrixTotalOptionsBtn").textContent = `${total.toFixed(2)} DT`;
+    };
+
+    window.fermerModalOptionsCaisse = function() {
+        document.getElementById("modalOptionsCaisse").classList.remove('active');
+        produitEnAttenteCaisse = null;
+    };
+
+window.validerOptionsCaisse = function() {
+        if (!produitEnAttenteCaisse) return;
+        
+        // --- 1. RÉCOLTE DES VARIANTES (Groupes) ---
+        let choixFinaux = [];
+        const groupesHtml = document.querySelectorAll('#caisseOptionsList .variant-group');
+        
+        groupesHtml.forEach((groupe, idx) => {
+            const coches = groupe.querySelectorAll(`input[name="caisse_variant_group_${idx}"]:checked`);
+            if (coches.length > 0) {
+                // S'il y en a plusieurs (Checkbox), on les lie avec un "+"
+                const valeurs = Array.from(coches).map(c => c.value).join('+'); 
+                choixFinaux.push(valeurs);
+            }
+        });
+        const varianteFinale = choixFinaux.join(' / '); // Ex: "Thon / Harissa+Mayo"
+
+        // --- 2. RÉCOLTE DES SUPPLÉMENTS ---
+// --- 2. RÉCOLTE DES SUPPLÉMENTS ---
+        let suppsChoisis = [];
+        document.querySelectorAll('input[name="caisseSuppOption"]:checked').forEach(box => {
+            // 🔥 CORRECTION : Force la conversion en nombre pour éviter les erreurs de calcul plus loin
+            const prixSupp = parseFloat(box.value) || 0;
+            suppsChoisis.push({ 
+                id: box.getAttribute('data-id'), 
+                nom: box.getAttribute('data-nom'), 
+                prix: prixSupp 
+            });
+        });
+
+        // --- 3. AJOUT AU TICKET ---
+        ajouterProduitCaisse(produitEnAttenteCaisse, varianteFinale, suppsChoisis);
+        fermerModalOptionsCaisse();
+    };
+
+window.ajouterProduitCaisse = function(produit, variante, supplements) {
+    const idGroupeUnique = Date.now();
+    
+    // 🔥 Sécurité Prix Promo
+    const prixInitial = (produit.prixPromo && produit.prixPromo > 0) 
+        ? parseFloat(produit.prixPromo) 
+        : parseFloat(produit.prix);
+
+    // 1. Produit Principal
+    ajouterAuTicket(currentTable, { 
+        id: String(produit.id || produit._id), 
+        nom: String(produit.nom), 
+        variante: variante, 
+        prix: Number(prixInitial), // Force le format nombre
+        quantite: 1, 
+        envoye: false, pret: false, cmdId: null,
+        isSupplement: false, uniqueGroupId: idGroupeUnique, parentId: null 
+    }, false, false);
+    
+    // 2. Suppléments
+    if (supplements && supplements.length > 0) {
+        supplements.forEach(supp => {
+            ajouterAuTicket(currentTable, {
+                id: String(supp.id),
+                nom: `+ ${supp.nom}`,
+                variante: null,
+                prix: Number(parseFloat(supp.prix) || 0),
+                quantite: 1,
+                envoye: false, isSupplement: true, uniqueGroupId: Date.now() + Math.random(), parentId: idGroupeUnique
+            }, false, false);
+        });
+    }
+    
+    afficherTicket();
+    afficherListeTables();
+};
+    function afficherModalPaiement(ticketArticles, total, isPartial = false, selectedData = null) {
+        if (!caisseOuverte) { showNotification("❌ Caisse fermée !", "#ef4444"); return; }
+        const container = document.getElementById('containerModalPaiement');
+        container.innerHTML = `<div id="modalPaiement" class="modal-overlay active"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-wallet"></i> ${isPartial ? 'Paiement Partiel' : 'Encaissement'}</h3><button type="button" class="close-btn" id="closePaiementBtn">&times;</button></div><div class="montant-total" id="modalTotal">${total.toFixed(2)} DT</div><div class="form-group"><label>Remise (%)</label><div style="display:flex; gap:10px;"><input type="number" id="remiseInput" step="0.1" min="0" max="100" value="0"><button type="button" id="appliquerRemiseBtn" class="btn-valider" style="flex:0 0 auto; padding: 0 20px;"><i class="fas fa-check"></i></button></div></div><div class="form-group"><label>Mode de paiement</label><select id="selectModePaiement"><option value="especes">💰 Espèces</option><option value="carte">💳 Carte Bancaire</option><option value="ticket_resto">🎫 Ticket Resto</option></select></div><div class="form-group" id="montantRecuDiv"><label>Montant reçu (DT)</label><input type="number" id="montantRecuInput" step="0.1" value="${total.toFixed(2)}"></div><div id="monnaieDiv" style="display:none; text-align:center; padding:15px; background:#ecfdf5; border-radius:12px; color:var(--success); font-weight:bold; font-size:1.2rem; margin-bottom:15px; border:2px solid #a7f3d0;"><i class="fas fa-exchange-alt"></i> À rendre : <span id="monnaieRendre">0.00</span> DT</div><div class="modal-buttons"><button type="button" id="validerPaiementBtn" class="btn-valider">Valider</button></div></div></div>`;
+        const modal = document.getElementById("modalPaiement"); let remiseActuelle = 0; let totalAvecRemise = total;
+        const remiseInput = document.getElementById("remiseInput"); const appliquerRemise = document.getElementById("appliquerRemiseBtn"); const modalTotal = document.getElementById("modalTotal"); const montantRecuInput = document.getElementById("montantRecuInput"); const monnaieDiv = document.getElementById("monnaieDiv"); const monnaieSpan = document.getElementById("monnaieRendre"); const selectMode = document.getElementById("selectModePaiement"); const montantRecuDiv = document.getElementById("montantRecuDiv");
+        const updateTotal = () => {
+    totalAvecRemise = Math.round((total * (1 - remiseActuelle/100)) * 1000) / 1000;
+    modalTotal.innerText = totalAvecRemise.toFixed(3) + " DT";
+    montantRecuInput.value = totalAvecRemise.toFixed(3);
+    calculerMonnaie();
+};
+        const calculerMonnaie = () => { const recu = parseFloat(montantRecuInput.value) || 0; const monnaie = recu - totalAvecRemise; if(recu > 0 && monnaie >= 0) { monnaieSpan.innerText = monnaie.toFixed(2); monnaieDiv.style.display = "block"; } else { monnaieDiv.style.display = "none"; } };
+        appliquerRemise.onclick = () => { let val = parseFloat(remiseInput.value) || 0; if(val<0) val=0; if(val>100) val=100; remiseActuelle = val; remiseInput.value = val; updateTotal(); };
+        montantRecuInput.addEventListener('input', calculerMonnaie);
+        selectMode.addEventListener('change', () => { montantRecuDiv.style.display = (selectMode.value === "especes") ? "block" : "none"; monnaieDiv.style.display = "none"; });
+        
+document.getElementById("validerPaiementBtn").onclick = async () => {
+    const recu = parseFloat(montantRecuInput.value) || 0;
+
+    if (selectMode.value === "especes") {
+        // 🔥 CORRECTION : On arrondit à 3 décimales pour comparer des millimes réels
+        // On utilise une marge d'erreur de 0.001 pour éviter les bugs de virgule infinie
+        if (recu < (totalAvecRemise - 0.0001)) { 
+            showNotification("❌ Montant insuffisant", "#ef4444");
+            return;
+        }
+    }
+
+    document.getElementById("validerPaiementBtn").disabled = true;
+    document.getElementById("validerPaiementBtn").innerHTML = "⏳...";
+    
+    try {
+        if (isPartial) await executerPaiementPartiel(ticketArticles, totalAvecRemise, remiseActuelle, selectedData, selectMode.value);
+        else await executerPaiementComplet(ticketArticles, totalAvecRemise, remiseActuelle, selectMode.value);
+        modal.remove(); // On ferme la modale seulement si l'exécution a réussi
+    } catch (error) {
+        document.getElementById("validerPaiementBtn").disabled = false;
+        document.getElementById("validerPaiementBtn").innerHTML = "Valider";
+        showNotification("❌ Erreur lors du paiement", "#ef4444");
+    }
+};
+        document.getElementById("closePaiementBtn").onclick = () => modal.remove();
+    }
+
+async function executerPaiementComplet(articles, totalPaye, remise, methodePaiement = 'especes') {
+    const ticket = tickets[currentTable]; if (!ticket || !ticket.articles.length) return;
+    if (methodePaiement === 'especes' && portTiroirUSB) ouvrirTiroirManuel();
+    
+    let nomOrigine = `Table ${currentTable}`;
+    if (currentTable.startsWith('Fidele_') || currentTable.startsWith('WEB_')) nomOrigine = ticket.label;
+    if (currentTable.startsWith('LOCAL_EMP_')) nomOrigine = `🚶 Caisse Directe`;
+    if (currentTable === 'Direct') nomOrigine = `⚡ Vente Directe`;
+
+    // 🔥 CORRECTION : On lance l'impression IMMÉDIATEMENT avant que le navigateur bloque la fenêtre
+    imprimerTicket(articles, nomOrigine, methodePaiement, totalPaye, (nomOrigine.includes('Fidèle') || nomOrigine.includes('Emporter')) ? ticket.label : null);
+
+    // 🔥 ANTI-DOUBLE-DÉSTOCKAGE : Ajout de la propriété envoye: a.envoye
+    const venteBody = { 
+        id: Date.now().toString(), numero: "V" + Math.floor(Math.random() * 10000), total: totalPaye, remise: remise, typePaiement: 'complet', tableOrigine: nomOrigine, 
+        articles: ticket.articles.map(a => ({ 
+            id: a.id, nom: a.nom, variante: a.variante, quantite: a.quantite, prix: a.prix,
+            isSupplement: a.isSupplement, uniqueGroupId: a.uniqueGroupId, parentId: a.parentId,
+            envoye: a.envoye // 🔥 VITAL : Indique au serveur si le stock a déjà été retiré
+        })), 
+        methodePaiement: methodePaiement 
+    };
+
+    if (ticket.orderIds && ticket.orderIds.length > 0) ticket.orderIds.forEach(id => window.commandesTraiteesTickets.add(id));
+
+    let requeteReussie = false;
+    try { if (navigator.onLine) { const res = await fetchSecurise('/api/ventes', { method: 'POST', body: JSON.stringify(venteBody) }); if (res.ok) requeteReussie = true; } } catch(e) { console.warn("Réseau"); }
+
+    if (!requeteReussie) {
+        let ventesOffline = await localforage.getItem('tabia_ventes_offline') || []; venteBody.offlineTable = currentTable; venteBody.offlineOrderIds = ticket.orderIds || []; ventesOffline.push(venteBody); await localforage.setItem('tabia_ventes_offline', ventesOffline); showNotification("⚠️ Vente sauvegardée hors-ligne.", "#f39c12");
+    } else {
+        const isTicketVirtuel = currentTable.startsWith('Fidele_') || currentTable.startsWith('WEB_') || currentTable.startsWith('LOCAL_EMP_') || currentTable === 'Direct';
+        if (isTicketVirtuel) {
+            if (ticket.orderIds) { for (let oid of ticket.orderIds) { try { await fetchSecurise(`/api/commandes/${oid}/statut`, { method: 'PUT', body: JSON.stringify({ statut: 'paye' }) }); } catch(e){} } }
+        } else { try { await fetchSecurise(`/api/commandes/table/${currentTable}/paye`, { method: 'PUT' }); } catch(e){} }
+    }
+    
+    // Nettoyage ticket
+    try { await fetchSecurise('/api/tickets-ouverts', { method: 'POST', body: JSON.stringify({ tableNum: currentTable, ticketData: { articles: [], total: 0 } }) }); } catch(e){}
+
+    const isTicketVirtuel = currentTable.startsWith('Fidele_') || currentTable.startsWith('WEB_') || currentTable.startsWith('LOCAL_EMP_') || currentTable === 'Direct';
+    if (isTicketVirtuel) { 
+        delete tickets[currentTable]; currentTable = null; 
+    } else { 
+        tickets[currentTable] = { articles: [], total: 0, orderIds: [] }; 
+        try { await fetchSecurise(`/api/numbers/refresh/${currentTable}`, { method: 'POST' }); } catch(e) {} 
+    }
+    
+    sauvegarderTousLesTickets(); afficherTicket(); afficherListeTables();
+    showNotification(`✅ Payé : ${totalPaye.toFixed(2)} DT`, "#10b981");
+}
+
+    function payerSelection() {
+        if (!currentTable) return showNotification("❌ Sélectionnez une table", "#ef4444");
+        const ticket = tickets[currentTable];
+        if (!ticket || !ticket.articles.length) return showNotification("❌ Le ticket est vide", "#ef4444");
+        currentTableSelection = currentTable; afficherModalSelectionArticles(ticket.articles);
+    }
+
+window.afficherModalSelectionArticles = function(articles) {
+        const modal = document.getElementById('modalSelectionArticles'); 
+        const container = document.getElementById('articlesListeSelection');
+        articlesDecomposes = [];
+        
+        const platsPrincipaux = articles.filter(a => !a.isSupplement && !(a.nom && a.nom.startsWith('+')));
+        
+        platsPrincipaux.forEach((article) => { 
+            const articleOriginalIndex = articles.indexOf(article);
+            const sesSupplements = articles.filter(s => (s.isSupplement || (s.nom && s.nom.startsWith('+'))) && s.parentId === article.uniqueGroupId);
+            
+            // 🔥 NOUVEAU : On vérifie si l'article est encore bloqué en cuisine
+            const estBloque = article.envoye && !article.pret && article.cmdId;
+            
+            for (let i = 0; i < article.quantite; i++) { 
+                let prixUnitaireCombinaison = parseFloat(article.prix) || 0;
+                let nomsSupplements = [];
+                let linkedUnitIds = [`${articleOriginalIndex}_${i}`]; 
+                
+                sesSupplements.forEach(supp => {
+                    prixUnitaireCombinaison += (parseFloat(supp.prix) || 0);
+                    nomsSupplements.push(supp.nom.replace('+ ', ''));
+                    const suppIndex = articles.indexOf(supp);
+                    linkedUnitIds.push(`${suppIndex}_${i}`);
+                });
+                
+                let nomAffiche = escapeHtml(article.nom);
+                if (article.variante) nomAffiche += ` <span style="color:var(--primary-orange); font-size:0.85rem;">(${escapeHtml(article.variante)})</span>`;
+                if (nomsSupplements.length > 0) nomAffiche += ` <br><small style="color:var(--text-muted);"><i class="fas fa-plus" style="font-size:0.6rem;"></i> ${escapeHtml(nomsSupplements.join(', '))}</small>`;
+                
+                articlesDecomposes.push({ 
+                    id: article.id, 
+                    nomAffiche: nomAffiche, 
+                    prix: prixUnitaireCombinaison, 
+                    allUnitIds: linkedUnitIds, 
+                    parentAndSupps: [article, ...sesSupplements],
+                    bloque: estBloque // 🔥 L'information est sauvegardée ici
+                }); 
+            } 
+        });
+        
+        selectedUnits = articlesDecomposes.map(() => false);
+        
+        container.innerHTML = articlesDecomposes.map((unit, index) => {
+            if (unit.bloque) {
+                // 🔥 DESIGN POUR UN ARTICLE BLOQUÉ (Grisé, sans case à cocher)
+                return `
+                <div class="article-select-item" style="background: #f8fafc; border-color: #e2e8f0; opacity: 0.6; cursor: not-allowed;">
+                    <i class="fas fa-lock" style="color: #d97706; margin-right: 15px; font-size: 1.2rem;" title="En cuisine"></i>
+                    <div class="item-info">
+                        <div class="item-name" style="line-height: 1.4; color: #94a3b8;">${unit.nomAffiche} <span style="color:#d97706; font-size:0.75rem; font-weight:bold; margin-left:5px;">(En cuisine)</span></div>
+                    </div>
+                    <div class="item-total-price" style="font-weight: 800; color: #94a3b8;">${unit.prix.toFixed(2)} DT</div>
+                </div>`;
+            } else {
+                // DESIGN NORMAL (Avec case à cocher)
+                return `
+                <div class="article-select-item" data-unit-index="${index}" onclick="toggleUnitSelection(${index})">
+                    <input type="checkbox" class="article-checkbox" id="check_unit_${index}">
+                    <div class="item-info">
+                        <div class="item-name" style="line-height: 1.4;">${unit.nomAffiche}</div>
+                    </div>
+                    <div class="item-total-price" style="font-weight: 800; color: var(--text-dark);">${unit.prix.toFixed(2)} DT</div>
+                </div>`;
+            }
+        }).join('');
+        
+        modal.classList.add('active'); 
+        mettreAJourTotalUnites();
+    };
+
+    function toggleUnitSelection(unitIndex) { selectedUnits[unitIndex] = !selectedUnits[unitIndex]; const item = document.querySelector(`.article-select-item[data-unit-index="${unitIndex}"]`); const checkbox = document.getElementById(`check_unit_${unitIndex}`); if (selectedUnits[unitIndex]) { item.classList.add('selected'); checkbox.checked = true; } else { item.classList.remove('selected'); checkbox.checked = false; } mettreAJourTotalUnites(); }
+window.selectionnerTousArticles = function() { 
+        // On ne met à true que les articles qui NE SONT PAS bloqués
+        selectedUnits = selectedUnits.map((val, idx) => !articlesDecomposes[idx].bloque); 
+        
+        // On ne coche visuellement que les divs qui ont l'attribut data-unit-index
+        document.querySelectorAll('.article-select-item[data-unit-index]').forEach((item) => { 
+            const idx = item.getAttribute('data-unit-index');
+            item.classList.add('selected'); 
+            document.getElementById(`check_unit_${idx}`).checked = true; 
+        }); 
+        mettreAJourTotalUnites(); 
+    };
+
+    window.deselectionnerTousArticles = function() { 
+        selectedUnits = selectedUnits.map(() => false); 
+        
+        document.querySelectorAll('.article-select-item[data-unit-index]').forEach((item) => { 
+            const idx = item.getAttribute('data-unit-index');
+            item.classList.remove('selected'); 
+            document.getElementById(`check_unit_${idx}`).checked = false; 
+        }); 
+        mettreAJourTotalUnites(); 
+    };
+    function mettreAJourTotalUnites() { let total = 0; articlesDecomposes.forEach((unit, index) => { if (selectedUnits[index]) { total += unit.prix; } }); document.getElementById('selectionTotal').innerText = `${total.toFixed(2)} DT`; }
+
+function validerSelectionPaiement() {
+        const selectedUnitsList = articlesDecomposes.filter((_, index) => selectedUnits[index]);
+        
+        if (selectedUnitsList.length === 0) return showNotification("❌ Aucun article", "#ef4444");
+
+        // Si tout est sélectionné, on fait un paiement complet normal
+        if (selectedUnitsList.length === articlesDecomposes.length) {
+            fermerModalSelection();
+            afficherModalPaiement(tickets[currentTable].articles, tickets[currentTable].total, false);
+            return; 
+        }
+
+        const unitsParProduit = {};
+        let unitIdsASupprimer = [];
+
+        // On redécoupe les blocs sélectionnés en articles individuels pour que l'imprimante thermique comprenne
+        selectedUnitsList.forEach(unit => { 
+            unit.parentAndSupps.forEach(art => {
+                const key = `${art.id}_${art.variante}_${art.isSupplement}_${art.uniqueGroupId || ''}`; 
+                if (!unitsParProduit[key]) {
+                    unitsParProduit[key] = { ...art, quantite: 0 };
+                }
+                unitsParProduit[key].quantite++;
+            });
+            // On ajoute tous les sous-articles à la liste de suppression
+            unitIdsASupprimer.push(...unit.allUnitIds);
+        });
+        
+        const articlesAPayer = Object.values(unitsParProduit); 
+        const total = articlesAPayer.reduce((s, a) => s + parseFloat(a.prix) * a.quantite, 0); 
+        
+        fermerModalSelection(); 
+        afficherModalPaiement(articlesAPayer, total, true, unitIdsASupprimer);
+    }
+
+    function fermerModalSelection() { document.getElementById('modalSelectionArticles').classList.remove('active'); currentTableSelection = null; }
+
+async function executerPaiementPartiel(articlesAPayer, totalPaye, remise, unitIdsASupprimer, methodePaiement = 'especes') {
+    const ticket = tickets[currentTable]; if (!ticket || !ticket.articles.length) return;
+    if (methodePaiement === 'especes' && portTiroirUSB) ouvrirTiroirManuel();
+    
+    let nomOrigine = `Table ${currentTable}`;
+    if (currentTable.startsWith('Fidele_') || currentTable.startsWith('WEB_')) nomOrigine = ticket.label;
+    if (currentTable.startsWith('LOCAL_EMP_')) nomOrigine = `🚶 Caisse Directe`;
+    if (currentTable === 'Direct') nomOrigine = `⚡ Vente Directe`;
+
+    // 🔥 CORRECTION : On lance l'impression IMMÉDIATEMENT
+    imprimerTicket(articlesAPayer, nomOrigine, methodePaiement, totalPaye, (nomOrigine.includes('Fidèle') || nomOrigine.includes('Emporter')) ? ticket.label : null);
+
+    const venteBody = { id: Date.now().toString(), numero: "P" + Math.floor(Math.random() * 10000), total: totalPaye, remise: remise, typePaiement: 'partiel', tableOrigine: nomOrigine, articles: articlesAPayer, methodePaiement: methodePaiement };
+
+    const articlesRestants = [];
+    ticket.articles.forEach((article, articleIndex) => {
+        for (let i = 0; i < article.quantite; i++) {
+            const unitId = `${articleIndex}_${i}`;
+            if (!unitIdsASupprimer.includes(unitId)) {
+                // 🔥 CONSERVATION DE L'ÉTAT "ENVOYE" POUR LES ARTICLES RESTANTS
+                const existing = articlesRestants.find(a => a.id === article.id && a.variante === article.variante && a.envoye === article.envoye);
+                if (existing) { existing.quantite++; } else { articlesRestants.push({ id: article.id, nom: article.nom, variante: article.variante, prix: article.prix, quantite: 1, envoye: article.envoye }); }
+            }
+        }
+    });
+
+    let requeteReussie = false;
+    try { if (navigator.onLine) { const res = await fetchSecurise('/api/ventes', { method: 'POST', body: JSON.stringify(venteBody) }); if (res.ok) requeteReussie = true; } } catch(e) {}
+
+    if (!requeteReussie) {
+        let ventesOffline = await localforage.getItem('tabia_ventes_offline') || []; venteBody.isPartiel = true; venteBody.offlineOrderIds = ticket.orderIds || []; venteBody.articlesRestantsOffline = articlesRestants; ventesOffline.push(venteBody); await localforage.setItem('tabia_ventes_offline', ventesOffline); showNotification("⚠️ Paiement partiel hors-ligne.", "#f39c12");
+    } else {
+        if (ticket.orderIds && ticket.orderIds.length > 0) { try { await fetchSecurise('/api/commandes/partiel-ids', { method: 'PUT', body: JSON.stringify({ orderIds: ticket.orderIds, articlesRestants: articlesRestants }) }); } catch(e) {} }
+    }
+    
+    if (articlesRestants.length === 0) {
+        try { await fetchSecurise('/api/tickets-ouverts', { method: 'POST', body: JSON.stringify({ tableNum: currentTable, ticketData: { articles: [], total: 0 } }) }); } catch(e){}
+
+        const isTicketVirtuel = currentTable.startsWith('Fidele_') || currentTable.startsWith('WEB_') || currentTable.startsWith('LOCAL_EMP_') || currentTable === 'Direct';
+        if (isTicketVirtuel) { 
+            delete tickets[currentTable]; currentTable = null; 
+        } else { 
+            tickets[currentTable] = { articles: [], total: 0, orderIds: [] }; 
+        }
+    } else { tickets[currentTable].articles = articlesRestants; tickets[currentTable].total = articlesRestants.reduce((s, a) => s + a.prix * a.quantite, 0); }
+    
+    sauvegarderTousLesTickets(); afficherTicket(); afficherListeTables();
+    showNotification(`✅ Payé: ${totalPaye.toFixed(2)} DT`, "#10b981");
+}
+    async function chargerCommandesCuisineInitiales() {
+        try { const response = await fetchSecurise('/api/commandes'); commandesRecues = await response.json(); afficherCommandesWeb(); } catch(e) {}
+    }
+
+function synchroniserTicketsAvecServeur() {
+    let aMiseAJour = false;
+    if (!commandesRecues || !Array.isArray(commandesRecues)) return;
+    
+    commandesRecues.forEach(commande => {
+        if (commande.statut === 'paye') return;
+        
+        // Si c'est un paiement Web ou VIP, on l'ignore car c'est géré sur le panneau de gauche
+        if (commande.methodePaiement === 'en_ligne' || commande.methodePaiement === 'carte_fidelite') return; 
+
+        // 🔥 CORRECTION : On a supprimé le filtre "sur_place" qui bloquait le mode "especes" des téléphones !
+        // Tout le reste va sur les tables :
+        
+        let tableNum = String(commande.numeroTable || '').trim();
+        let customLabel = null;
+        
+        // Création du ticket unique "À Emporter"
+        if (tableNum === 'Emporter') {
+            if (commande.clientName && commande.clientName.startsWith('WEB_')) {
+                tableNum = commande.clientName;
+            } else {
+                tableNum = 'WEB_' + commande.id;
+                customLabel = (commande.clientName && commande.clientName !== 'Caisse') ? commande.clientName : `Emporter #${commande.numero}`;
+            }
+        } else if (commande.clientName) {
+            tableNum = 'Fidele_' + commande.clientName; 
+            customLabel = commande.clientName;
+        }
+
+        if (window.commandesTraiteesTickets && window.commandesTraiteesTickets.has(commande.id)) return;
+
+        if (!tickets[tableNum]) tickets[tableNum] = { articles: [], total: 0, orderIds: [], numeroTableOrigine: commande.numeroTable };
+        if (customLabel) tickets[tableNum].label = customLabel;
+        if (!tickets[tableNum].orderIds) tickets[tableNum].orderIds = [];
+
+        if (!tickets[tableNum].orderIds.includes(commande.id)) {
+            tickets[tableNum].orderIds.push(commande.id);
+            window.commandesTraiteesTickets.add(commande.id);
+            
+            if (commande.articles && commande.articles.length > 0) {
+                commande.articles.forEach((article, arrIdx) => { 
+                    let nomPropre = article.nom || "Inconnu"; let variante = article.variante || null;
+                    if(!variante && nomPropre.includes('(')) { const parts = nomPropre.split('('); nomPropre = parts[0].trim(); variante = parts[1].replace(')', '').trim(); }
+                    let vraiPrix = parseFloat(article.prix); if (isNaN(vraiPrix) || vraiPrix===0) { const p = produits.find(p => String(p.id) === String(article.id)); if (p) vraiPrix = parseFloat(p.prix); }
+ajouterAuTicket(tableNum, { 
+    id: article.id || Date.now()+arrIdx, 
+    nom: nomPropre, 
+    variante: variante, 
+    prix: vraiPrix || 0, 
+    quantite: parseInt(article.quantite) || 1, 
+    envoye: true,
+    pret: false,             // 🔥 NOUVEAU : Bloque le paiement
+    cmdId: commande.id,      // 🔥 NOUVEAU : Fait le lien avec la cuisine
+    isSupplement: article.isSupplement,
+    uniqueGroupId: article.uniqueGroupId,
+    parentId: article.parentId
+}, false, true);                }); 
+                aMiseAJour = true;
+            }
+        } else {
+            window.commandesTraiteesTickets.add(commande.id);
+        }
+        
+        if (commande.statut === 'terminee') {
+            if (commande.articles) { 
+                commande.articles.forEach((cmdArt) => { 
+                    let nomPropre = cmdArt.nom || "Inconnu"; let variante = cmdArt.variante || null;
+                    if (!variante && nomPropre.includes('(')) { const parts = nomPropre.split('('); nomPropre = parts[0].trim(); variante = parts[1].replace(')', '').trim(); }
+                    const existing = tickets[tableNum].articles.find(a => (a.nom === nomPropre) && (a.variante || null) === variante && a.envoye === true && !a.pret);
+                    if (existing) existing.pret = true;
+                });
+            }
+            showNotification(`🔔 Cuisine prête: ${customLabel || 'Table '+tableNum}`, "#10b981");
+            aMiseAJour = true;
+        }
+    });
+
+    if (aMiseAJour) { 
+        Object.keys(tickets).forEach(k => { if (tickets[k].articles) tickets[k].total = tickets[k].articles.reduce((s, a) => s + (parseFloat(a.prix || 0) * parseInt(a.quantite || 1)), 0); });
+        sauvegarderTousLesTickets(); afficherListeTables(); if (currentTable) afficherTicket(); 
+        showNotification("🔄 Commandes récupérées !", "#10b981"); 
+    }
+}
+
+    async function afficherCommandesTable(tableNum) {
+        const modal = document.getElementById('modalDetailsTable'); const content = document.getElementById('modalTableContent'); derniereTableModal = String(tableNum).trim();
+        let titre = tableNum; if (tableNum === 'Emporter') titre = '📦 Emporter'; if (tableNum.startsWith('Fidele_')) titre = `⭐ ${tickets[tableNum].label}`;
+        document.getElementById('modalTableNum').textContent = titre; modal.classList.add('active'); content.innerHTML = '<div class="empty-message">⏳...</div>';
+        await chargerCommandesCuisineInitiales();
+        const cmds = commandesRecues.filter(cmd => { if (cmd.statut === 'paye') return false; if (derniereTableModal.startsWith('Fidele_')) { return cmd.clientName === tickets[derniereTableModal].label.split(' (')[0]; } else { return String(cmd.numeroTable||'Emporter').trim() === derniereTableModal && !cmd.clientName; } });
+        if (cmds.length === 0) { content.innerHTML = '<div class="empty-message">Rien en cours</div>'; return; }
+        content.innerHTML = cmds.map(cmd => {
+            let s = { t: '⏳ En attente', c: 'var(--primary-orange)' }; if(cmd.statut==='en_preparation') s = { t: '🍳 Préparation', c: 'var(--info)' }; if(cmd.statut==='terminee') s = { t: '✅ Prête', c: 'var(--success)' };
+            return `<div style="border: 2px solid var(--border-soft); border-radius: 12px; margin-bottom: 10px;"><div style="background: #f8fafc; padding: 10px; border-bottom: 1px solid var(--border-soft); display:flex; justify-content:space-between;"><strong>#${cmd.numero}</strong><span style="color:${s.c}; font-weight:bold;">${s.t}</span></div><div style="padding:10px;">${cmd.articles.map(a => `<div>${a.quantite}x ${a.nom} ${a.variante?`(${a.variante})`:''}</div>`).join('')}</div></div>`;
+        }).join('');
+    }
+
+    function fermerModalDetails() { document.getElementById('modalDetailsTable').classList.remove('active'); derniereTableModal = null; }
+
+function initSocket() {
+    socket = io({ auth: { token: monToken }, transports: ['websocket', 'polling'], reconnection: true });
+    
+    socket.on('connect', async () => { 
+        await chargerCommandesCuisineInitiales(); 
+        synchroniserTicketsAvecServeur(); 
+    });
+    
+    socket.on('update_stock', async () => { 
+        await chargerCatalogue(); 
+        if (currentTable) afficherTicket(); 
+        renderProducts(); 
+    });
+
+    socket.on('nouvelle_commande', (commande) => { 
+        commandesRecues.push(commande); 
+        
+        if (commande.methodePaiement === 'en_ligne' || commande.methodePaiement === 'carte_fidelite') {
+            afficherCommandesWeb(); 
+        } 
+        else { 
+            let tableNum = String(commande.numeroTable || '').trim();
+            let customLabel = null;
+
+            // Routage pour retrouver le bon ticket
+            if (tableNum === 'Emporter') {
+                if (commande.clientName && commande.clientName.startsWith('WEB_')) {
+                    tableNum = commande.clientName;
+                } else {
+                    tableNum = 'WEB_' + commande.id;
+                    customLabel = (commande.clientName && commande.clientName !== 'Caisse') ? commande.clientName : `Emporter #${commande.numero}`;
+                }
+            } else if (commande.clientName) {
+                tableNum = 'Fidele_' + commande.clientName;
+                customLabel = commande.clientName;
+            }
+
+            // 🔥 BOUCLIER ANTI-DUPLICATION & GESTION DES IDS FUSIONNÉS
+            window.tablesEnAttenteEnvoi = window.tablesEnAttenteEnvoi || new Set();
+            
+            if (window.tablesEnAttenteEnvoi.has(tableNum) || window.tablesEnAttenteEnvoi.has(String(commande.numeroTable).trim())) {
+                if (!tickets[tableNum]) tickets[tableNum] = { articles: [], total: 0, orderIds: [] };
+                if (!tickets[tableNum].orderIds) tickets[tableNum].orderIds = [];
+                
+                // On ajoute l'ID au tableau des IDs fusionnés pour pouvoir tout payer d'un coup
+                if (!tickets[tableNum].orderIds.includes(commande.id)) {
+                    tickets[tableNum].orderIds.push(commande.id);
+                    window.commandesTraiteesTickets.add(commande.id);
+                }
+                return; 
+            }
+
+            // Ajout normal (Commande venant d'un smartphone client)
+            if (!tickets[tableNum]) tickets[tableNum] = { articles: [], total: 0, orderIds: [], numeroTableOrigine: commande.numeroTable };
+            if (customLabel && !tickets[tableNum].label) tickets[tableNum].label = customLabel;
+            if (!tickets[tableNum].orderIds) tickets[tableNum].orderIds = [];
+
+            if (!tickets[tableNum].orderIds.includes(commande.id)) {
+                tickets[tableNum].orderIds.push(commande.id);
+                window.commandesTraiteesTickets.add(commande.id);
+                
+                commande.articles.forEach((a, idx) => {
+                    let nomPropre = a.nom || "Inconnu"; let variante = a.variante || null;
+                    if(!variante && nomPropre.includes('(')) { 
+                        const parts = nomPropre.split('('); 
+                        nomPropre = parts[0].trim(); 
+                        variante = parts[1].replace(')', '').trim(); 
+                    }
+                    let vraiPrix = parseFloat(a.prix) || 0;
+                    ajouterAuTicket(tableNum, { 
+    id: a.id || Date.now()+idx, 
+    nom: nomPropre, 
+    variante: variante, 
+    prix: vraiPrix, 
+    quantite: parseInt(a.quantite) || 1, 
+    envoye: true,
+    pret: false,      
+    cmdId: commande.id, 
+    isSupplement: a.isSupplement, 
+    uniqueGroupId: a.uniqueGroupId, 
+    parentId: a.parentId 
+}, false, true);
+                });
+                
+                tickets[tableNum].total = tickets[tableNum].articles.reduce((s, art) => s + (parseFloat(art.prix || 0) * parseInt(art.quantite || 1)), 0);
+                sauvegarderTousLesTickets();
+                afficherListeTables();
+                if (currentTable === tableNum) afficherTicket();
+                showNotification(`🛒 Nouvelle commande : ${customLabel || 'Table ' + tableNum}`, "#0284c7");
+            }
+        }
+        if (derniereTableModal) afficherCommandesTable(derniereTableModal); 
+    }); 
+
+    socket.on('mise_a_jour_commande', (commande) => {
+        const idx = commandesRecues.findIndex(c => c.id === commande.id); 
+        if (idx !== -1) commandesRecues[idx] = commande; 
+        else commandesRecues.push(commande);
+        
+        afficherCommandesWeb();
+        
+        // Si payé ou Web, on ne traite pas l'affichage ticket de table ici
+        if (commande.statut === 'paye' || commande.methodePaiement === 'en_ligne' || commande.methodePaiement === 'carte_fidelite') return; 
+        
+if (commande.statut === 'terminee') {
+            let tableTrouvee = null;
+            // On déverrouille tous les articles de cette commande
+            Object.keys(tickets).forEach(t => {
+                if (tickets[t].orderIds && tickets[t].orderIds.includes(commande.id)) {
+                    tickets[t].articles.forEach(a => { if (a.cmdId === commande.id) a.pret = true; });
+                    tableTrouvee = t;
+                }
+            });
+
+            if (tableTrouvee) {
+                window.commandesTraiteesTickets.add(commande.id);
+                sauvegarderTousLesTickets();
+                afficherListeTables();
+                if (String(currentTable) === tableTrouvee) afficherTicket(); // Retire le cadenas en direct
+                showNotification(`🔔 Cuisine prête: ${tickets[tableTrouvee].label || 'Table '+tableTrouvee}`, "#10b981");
+            }
+        }
+        if (derniereTableModal) afficherCommandesTable(derniereTableModal);
+    });
+}
+
+    let caisseOuverte = false; let sessionCaisseId = null;
+    async function verifierStatutCaisse() {
+        try { const res = await fetchSecurise('/api/tiroir/statut'); const data = await res.json(); caisseOuverte = data.ouvert;
+            const btn = document.getElementById('btn-tiroir');
+            if (caisseOuverte) { btn.style.background = 'var(--success)'; btn.style.borderColor = 'var(--success)'; btn.innerHTML = '<i class="fas fa-box-open"></i> Clôturer'; btn.style.color = 'white'; } 
+            else { btn.style.background = 'rgba(239, 68, 68, 0.15)'; btn.style.borderColor = 'rgba(239, 68, 68, 0.3)'; btn.innerHTML = '<i class="fas fa-lock"></i> Ouvrir Caisse'; btn.style.color = '#f87171'; }
+        } catch (e) {}
+    }
+
+    document.getElementById('btn-tiroir').addEventListener('click', () => { if (!caisseOuverte) afficherModalOuvertureCaisse(); else afficherModalFermetureCaisse(); });
+
+    function afficherModalOuvertureCaisse() {
+        const container = document.getElementById('containerModalPaiement');
+        container.innerHTML = `<div class="modal-overlay active"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-sun"></i> Ouvrir Caisse</h3><button type="button" class="close-btn" onclick="this.closest('.modal-overlay').remove()">&times;</button></div><div class="form-group"><label>Fond de caisse (DT)</label><input type="number" id="fondCaisseInput" step="0.5" value="0" style="font-size:2rem; text-align:center;"></div><div class="modal-buttons"><button type="button" id="validerOuvertureBtn" class="btn-valider">Ouvrir</button></div></div></div>`;
+        document.getElementById('validerOuvertureBtn').onclick = async function() {
+            const fond = parseFloat(document.getElementById('fondCaisseInput').value) || 0; this.innerHTML = "⏳..."; this.disabled = true;
+            try { await fetchSecurise('/api/tiroir/ouvrir', { method: 'POST', body: JSON.stringify({ fond }) }); showNotification("☀️ Caisse ouverte", "#10b981"); container.innerHTML = ''; verifierStatutCaisse(); } catch(e) {}
+        };
+    }
+function afficherModalFermetureCaisse() {
+        const container = document.getElementById('containerModalPaiement');
+        container.innerHTML = `<div class="modal-overlay active"><div class="modal-content"><div class="modal-header"><h3><i class="fas fa-moon"></i> Clôture (Z)</h3><button type="button" class="close-btn" onclick="this.closest('.modal-overlay').remove()">&times;</button></div><div class="form-group"><label>Total Compté (Espèces + Reçus CB + Tickets Resto) en DT</label><input type="number" id="especesReellesInput" step="0.1" style="font-size:2rem; text-align:center;"></div><div class="modal-buttons"><button type="button" id="validerClotureBtn" class="btn-valider" style="background:var(--danger); box-shadow:none;">Clôturer</button></div></div></div>`;
+        
+        document.getElementById('validerClotureBtn').onclick = async function() {
+            const reel = parseFloat(document.getElementById('especesReellesInput').value); 
+            if (isNaN(reel)) return; 
+            this.disabled = true;
+            
+            try {
+                const res = await fetchSecurise('/api/tiroir/fermer', { method: 'POST', body: JSON.stringify({ reel }) }); 
+                const data = await res.json();
+                let messageEcart = data.session.ecart === 0 ? "✅ Parfait" : (data.session.ecart > 0 ? `📈 Excédent: +${data.session.ecart.toFixed(3)}` : `⚠️ Déficit: ${data.session.ecart.toFixed(3)}`);
+                
+                // 🔥 On stocke TOUTES les données pour l'impression
+                window.donneesRapportZ = {
+                    fond: data.session.fondDeCaisse,
+                    ventesEsp: data.totalEspeces,
+                    ventesCb: data.totalCarte,
+                    ventesTr: data.totalTicketResto,
+                    sorties: data.totalSorties,
+                    attendu: data.attendu,
+                    compte: data.session.especesReelles,
+                    ecart: data.session.ecart
+                };
+
+                container.innerHTML = `<div class="modal-overlay active"><div class="modal-content" style="text-align:center;"><h2>Rapport Z</h2><div style="background:#f8fafc; padding:20px; border-radius:12px; margin:20px 0; text-align:left; font-size:0.95rem;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Fond de caisse:</span> <strong>${data.session.fondDeCaisse.toFixed(3)}</strong></div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Ventes (Espèces):</span> <strong style="color:var(--success);">+ ${data.totalEspeces.toFixed(3)}</strong></div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Ventes (Carte B.):</span> <strong style="color:var(--success);">+ ${data.totalCarte.toFixed(3)}</strong></div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>Ventes (T. Resto):</span> <strong style="color:var(--success);">+ ${data.totalTicketResto.toFixed(3)}</strong></div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span>Sorties (Dépenses):</span> <strong style="color:var(--danger);">- ${data.totalSorties.toFixed(3)}</strong></div>
+                    <hr style="margin:15px 0;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span>Total Attendu:</span> <strong>${data.attendu.toFixed(3)}</strong></div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span>Total Compté:</span> <strong>${data.session.especesReelles.toFixed(3)}</strong></div>
+                    </div><h1 style="margin-bottom:20px; font-size:1.5rem;">${messageEcart}</h1>
+                    <button class="btn-valider" style="width:100%; margin-bottom:10px; background:var(--text-dark);" onclick="imprimerRapportZ()">🖨️ Imprimer Rapport Z</button>
+                    <button class="btn-annuler" style="width:100%;" onclick="this.closest('.modal-overlay').remove()">Fermer</button></div></div>`;
+                verifierStatutCaisse();
+            } catch(e) {}
+        };
+    }
+
+    // 🔥 Impression thermique spécifique pour le Rapport Z
+    function imprimerRapportZ() {
+        const d = window.donneesRapportZ;
+        if (!d) return;
+
+        const now = new Date(); 
+        const dateStr = now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+        
+        const ticketDiv = document.getElementById('ticketCaisse');
+        const ancienContenu = ticketDiv.innerHTML;
+
+        ticketDiv.innerHTML = `
+            <div style="text-align:center; border-bottom:1px dashed black; padding-bottom:6px; margin-bottom:6px;">
+                <div style="font-size:18px; font-weight:bold; font-family: 'Arial', sans-serif;">☕ TA'BIA COFFEE</div>
+                <div style="font-size:12px; margin-top:3px; font-weight:bold;">RAPPORT Z - CLÔTURE CAISSE</div>
+            </div>
+            <div style="font-size:12px; margin-bottom: 6px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:2px;"><span>Date d'édition:</span><span>${dateStr}</span></div>
+            </div>
+            <div style="border-top:1px dashed black; margin:6px 0;"></div>
+            
+            <div style="font-size:12px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Fond de caisse :</span><span>${d.fond.toFixed(3)}</span></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Ventes (Espèces):</span><span>+ ${d.ventesEsp.toFixed(3)}</span></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Ventes (Carte B.):</span><span>+ ${d.ventesCb.toFixed(3)}</span></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Ventes (T. Resto):</span><span>+ ${d.ventesTr.toFixed(3)}</span></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Sorties (Dépenses):</span><span>- ${d.sorties.toFixed(3)}</span></div>
+            </div>
+            
+            <div style="border-top:1px dashed black; margin:6px 0;"></div>
+            <div style="font-size:14px; font-weight:bold;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>TOTAL ATTENDU :</span><span>${d.attendu.toFixed(3)}</span></div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>TOTAL COMPTÉ :</span><span>${d.compte.toFixed(3)}</span></div>
+            </div>
+            
+            <div style="border-top:1px dashed black; margin:6px 0;"></div>
+            <div style="font-size:14px; font-weight:bold; margin-top:5px;">
+                <div style="display:flex; justify-content:space-between;"><span>ÉCART TIROIR :</span><span>${d.ecart > 0 ? '+' : ''}${d.ecart.toFixed(3)} DT</span></div>
+            </div>
+            
+            <div style="text-align:center; margin-top:25px; font-size:12px;">Signature du Caissier</div>
+            <div style="margin-top: 35px; border-bottom: 1px dotted black; width: 60%; margin-left: 20%;"></div>
+            <div style="text-align:center; margin-top:10px;">- - - - - - - - - - - - - - - </div>
+        `;
+
+        ticketDiv.style.display = 'block';
+        setTimeout(() => { 
+            window.print(); 
+            ticketDiv.style.display = 'none'; 
+            setTimeout(() => { ticketDiv.innerHTML = ancienContenu; }, 500);
+        }, 300);
+    }
+
+function imprimerTicket(panierArticles, numTable, methodePaiement, total, nomClient) {
+        const now = new Date(); const dateStr = now.toLocaleDateString('fr-FR') + ' ' + now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
+        
+        const numTicket = Math.floor(1000 + Math.random() * 9000); 
+        const ttc = parseFloat(total) || 0; 
+        const ht = ttc / 1.19; 
+        const tva = ttc - ht;        
+        
+        document.getElementById('printDate').textContent = dateStr; document.getElementById('printNumero').textContent = numTicket; document.getElementById('printTable').textContent = numTable;
+        if (nomClient) { document.getElementById('printClientDiv').style.display = 'flex'; document.getElementById('printClient').textContent = nomClient; } else { document.getElementById('printClientDiv').style.display = 'none'; }
+        
+        // 🔥 LOGIQUE D'IMPRESSION PREMIUM
+ // 🔥 LOGIQUE D'IMPRESSION PREMIUM (PARENT-ENFANT)
+        let htmlArticles = '';
+        
+        // 1. Isoler les plats principaux
+        const platsPrincipaux = panierArticles.filter(a => !a.isSupplement && !(a.nom && a.nom.startsWith('+')));
+        
+        platsPrincipaux.forEach(a => {
+            const itemTotal = (a.prix * a.quantite).toFixed(3);
+            
+            // Le Plat Principal
+            htmlArticles += `
+            <div style="display:flex; justify-content:space-between; margin-top:4px; margin-bottom:2px;">
+                <span style="width:15%; font-weight:bold;">${a.quantite}x</span>
+                <span style="width:55%; font-weight:bold;">${escapeHtml(a.nom)} ${a.variante ? `(${escapeHtml(a.variante)})` : ''}</span>
+                <span style="width:30%; text-align:right; font-weight:bold;">${itemTotal}</span>
+            </div>`;
+            
+            // Ses Suppléments associés
+            const mesSupps = panierArticles.filter(s => (s.isSupplement || (s.nom && s.nom.startsWith('+'))) && s.parentId === a.uniqueGroupId);
+            mesSupps.forEach(supp => {
+                const suppTotal = (supp.prix * supp.quantite).toFixed(3);
+                htmlArticles += `
+                <div style="display:flex; justify-content:space-between; margin-bottom:2px; padding-left: 15px;">
+                    <span style="width:70%; font-size:10px; color:#555;">+ ${escapeHtml(supp.nom.replace('+ ', ''))}</span>
+                    <span style="width:30%; text-align:right; font-size:10px; color:#555;">${suppTotal}</span>
+                </div>`;
+            });
+        });
+        
+        // Sécurité : Suppléments orphelins (au cas où)
+        const orphelins = panierArticles.filter(a => (a.isSupplement || (a.nom && a.nom.startsWith('+'))) && !a.parentId);
+        orphelins.forEach(supp => {
+            const suppTotal = (supp.prix * supp.quantite).toFixed(3);
+            htmlArticles += `
+            <div style="display:flex; justify-content:space-between; margin-bottom:2px; padding-left: 15px;">
+                <span style="width:70%; font-size:10px; color:#555;">+ ${escapeHtml(supp.nom.replace('+ ', ''))}</span>
+                <span style="width:30%; text-align:right; font-size:10px; color:#555;">${suppTotal}</span>
+            </div>`;
+        });
+
+        document.getElementById('printArticles').innerHTML = htmlArticles + `<div style="border-top:1px dashed black; margin:6px 0;"></div><div style="display:flex; justify-content:space-between; font-size:11px; margin-top:4px;"><span>HT</span><span>${ht.toFixed(3)}</span></div><div style="display:flex; justify-content:space-between; font-size:11px; margin-top:2px;"><span>TVA (19%)</span><span>${tva.toFixed(3)}</span></div>`;
+        
+        document.getElementById('printTotal').textContent = `${ttc.toFixed(3)} DT`;
+        document.getElementById('printPaiement').textContent = methodePaiement === 'especes' ? 'ESPECES' : (methodePaiement === 'carte' ? 'CARTE' : 'Ticket Resto');
+        
+        const ticketElem = document.getElementById('ticketCaisse'); ticketElem.style.display = 'block';
+        setTimeout(() => { window.print(); ticketElem.style.display = 'none'; }, 300);
+}
+
+    function imprimerTicketCourant() {
+        if (!currentTable) return; const ticket = tickets[currentTable]; if (!ticket.articles.length) return;
+        let nomOrigine = currentTable === 'Emporter' ? "📦 Emporter" : `Table ${currentTable}`; if (currentTable.startsWith('Fidele_')) nomOrigine = `Fidèle: ${ticket.label}`;
+        imprimerTicket(ticket.articles, nomOrigine, "PROFORMA", ticket.total, currentTable.startsWith('Fidele_') ? ticket.label : null);
+    }
+
+    let portTiroirUSB = null;
+    async function connecterTiroirUSB() {
+        try {
+            portTiroirUSB = await navigator.serial.requestPort(); await portTiroirUSB.open({ baudRate: 9600 });
+            showNotification("🔌 Tiroir USB connecté !", "#10b981");
+            const btnConnect = document.getElementById('btn-connect-tiroir'); btnConnect.innerHTML = '<i class="fas fa-check"></i> Connecté'; btnConnect.style.background = 'var(--success)';
+        } catch (e) { showNotification("❌ Échec USB", "#ef4444"); }
+    }
+    async function ouvrirTiroirManuel() {
+        if (!portTiroirUSB) return showNotification("⚠️ Connectez le tiroir USB", "#f39c12");
+        try { const writer = portTiroirUSB.writable.getWriter(); await writer.write(new Uint8Array([0x1B, 0x70, 0x00, 0x19, 0xFA])); writer.releaseLock(); } catch (e) { }
+    }
+
+function afficherCommandesWeb() {
+    const webCmds = commandesRecues.filter(c => 
+        c.statut !== 'paye' && 
+        (c.methodePaiement === 'en_ligne' || c.methodePaiement === 'carte_fidelite')
+    );
+    
+    const container = document.getElementById('sectionCommandesWeb');
+    if(webCmds.length === 0) { container.style.display = 'none'; return; }
+    
+    container.style.display = 'block'; 
+    document.getElementById('countCommandesWeb').innerText = webCmds.length;
+    
+    document.getElementById('listeCommandesWeb').innerHTML = webCmds.map(cmd => {
+        const isFidele = cmd.methodePaiement === 'carte_fidelite';
+        let badgeIcon = isFidele ? '<i class="fas fa-id-card"></i> VIP Wallet' : '<i class="fas fa-globe"></i> Paiement Web';
+        let themeColor = isFidele ? '#f59e0b' : '#3b82f6'; 
+        
+        const articlesPreview = cmd.articles.slice(0, 3).map(a => `<div style="font-size:0.8rem; color:#64748b;">• ${a.quantite}x ${a.nom}</div>`).join('');
+        const pointsSuspension = cmd.articles.length > 3 ? '<div style="font-size:0.7rem; color:#94a3b8; padding-left:10px;">...et plus</div>' : '';
+
+        let buttonHtml = ''; let cardClass = '';
+
+        if (cmd.statut === 'en_attente' || cmd.statut === 'en_preparation') {
+            buttonHtml = `<button disabled style="width:100%; background:#94a3b8; color:white; border:none; padding:12px; border-radius:10px; font-weight:700; cursor:not-allowed;">⏳ EN CUISINE...</button>`;
+        } else if (cmd.statut === 'terminee') {
+            cardClass = 'animate-pulse-green';
+            buttonHtml = `<button onclick="marquerWebServie('${cmd.id}')" style="width:100%; background:#10b981; color:white; border:none; padding:12px; border-radius:10px; cursor:pointer; font-weight:800; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);">✅ SERVIR & ARCHIVER</button>`;
+        }
+
+        return `
+        <div class="${cardClass}" style="background: white; border-left: 6px solid ${themeColor}; padding: 15px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 15px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:1.1rem; font-weight:800; color:#1e293b;">#${cmd.numero}</span>
+                <span style="background:${themeColor}22; color:${themeColor}; padding:4px 8px; border-radius:6px; font-size:0.75rem; font-weight:bold;">${badgeIcon}</span>
+            </div>
+            <div style="margin-bottom:10px;">
+                <div style="font-weight:700; color:#334155; font-size:0.95rem;">${cmd.clientName ? `👤 ${cmd.clientName}` : `📍 Web`}</div>
+                <div style="margin-top:5px; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;">${articlesPreview}${pointsSuspension}</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="color:#94a3b8; font-size:0.8rem;">Total payé:</span>
+                <span style="font-weight:900; font-size:1.3rem; color:#1e293b;">${(cmd.total || 0).toFixed(2)} <small>DT</small></span>
+            </div>
+            ${buttonHtml}
+        </div>`;
+    }).join('');
+}
+    window.marquerWebServie = async function(id) { try { await fetchSecurise(`/api/commandes/${id}/statut`, { method: 'PUT', body: JSON.stringify({statut: 'paye'}) }); await chargerCommandesCuisineInitiales(); afficherCommandesWeb(); } catch(e) {} }
+
+document.addEventListener("DOMContentLoaded", async () => {
+        // 🔥 CORRECTION 1 : On ajoute "await" pour forcer le chargement de la mémoire EN PREMIER
+        await chargerTickets(); 
+        await chargerCatalogue(); 
+        selectionnerTable("1"); 
+        
+        // Seulement APRÈS, on récupère les commandes manquées pendant la fermeture
+        await chargerCommandesCuisineInitiales(); 
+        synchroniserTicketsAvecServeur(); 
+        
+        verifierStatutCaisse(); 
+        initSocket();
+        
+        document.getElementById('imprimerTicketBtn').addEventListener('click', imprimerTicketCourant);
+document.getElementById('payerSelectBtn').addEventListener('click', () => {
+            if (!currentTable) return showNotification("❌ Sélectionnez une table", "#ef4444");
+            const ticket = tickets[currentTable];
+            if (!ticket || !ticket.articles.length) return showNotification("❌ Le ticket est vide", "#ef4444");            
+            currentTableSelection = currentTable; 
+            afficherModalSelectionArticles(ticket.articles);
+        });
+        document.getElementById('envoyerCuisineBtn').addEventListener('click', envoyerEnCuisine);
+        document.getElementById('payerToutBtn').addEventListener('click', () => { 
+            if (currentTable && tickets[currentTable] && tickets[currentTable].articles.length > 0) { 
+                
+                // 🔥 VERROUILLAGE : On cherche si un article est en cuisine
+                const bloquant = tickets[currentTable].articles.some(a => a.envoye && !a.pret && a.cmdId);
+                if (bloquant) return showNotification("⚠️ Paiement bloqué : La cuisine n'a pas terminé !", "error");
+                
+                afficherModalPaiement(tickets[currentTable].articles, tickets[currentTable].total, false); 
+            } 
+        });
+        
+        document.getElementById('btn-verrouiller')?.addEventListener('click', () => { if (confirm("Verrouiller la caisse ?")) { localStorage.removeItem('tabia_caisse_token'); window.location.href = '/caisse-login.html'; } });
+        document.getElementById('btn-aller-stock')?.addEventListener('click', () => { sessionStorage.setItem('acces_stock_autorise', 'oui'); window.location.href = '/gestion-stock.html'; });
+    });
+</script>
+</body>
+</html>

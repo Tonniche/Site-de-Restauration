@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <title>SARBINI.CLICK</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div id="splash-screen" class="sarbini-neon-splash">
+    <div class="splash-center">
+        <div class="neon-logo-container">
+            <i class="fas fa-bolt neon-bolt"></i>
+        </div>
+
+        <h1 class="sarbini-title">SARBINI<span class="neon-dot">.CLICK</span></h1>
+        
+        <div class="sarbini-subtitle">
+            <span class="tracking-in">SYSTEM ENGINE</span>
+        </div>
+    </div>
+
+    <div class="sarbini-footer-neon">
+        <span>Powered by</span>
+        <strong>SARBINI.CLICK</strong>
+    </div>
+</div>
+    <header>
+        <div class="header-container">
+<div class="logo">
+    <img src="logo.jpg" alt="Logo" id="dynamicLogo" class="logo-img dynamic-logo">
+    <h1>
+        <span id="dynamicName" class="dynamic-name">CHARGEMENT...</span>
+        <span id="dynamicSlogan" class="logo-subtext dynamic-subtext">...</span>
+    </h1>
+</div>
+            
+<div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-moon" id="darkModeToggle" style="color: white; font-size: 1.4rem; cursor: pointer;"></i>
+                <div class="user-badge" id="btnEspaceClient"><i class="fas fa-user-circle"></i> Client</div>
+            </div>    </header>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1>Qu'est-ce qui vous ferait plaisir ?</h1>
+            <p>Commandez depuis votre table ou à emporter</p>
+        </div>
+    </div>
+
+    <div class="categories-wrapper">
+        <div class="categories" id="categoryTabs"></div>
+    </div>
+
+    <div class="menu-section">
+        <div class="menu-grid" id="menuGrid">
+            <div class="loading-menu" style="grid-column: 1/-1; text-align: center; padding: 3rem; color: #7f8c8d;">
+                <i class="fas fa-spinner fa-spin fa-2x"></i><br><br>Chargement du menu délicieux...
+            </div>
+        </div>
+    </div>
+
+    <div class="tracking-section">
+        <h2>📦 Mes commandes en cours</h2>
+        <div id="mesCommandes" class="commandes-list"></div>
+    </div>
+
+    <div class="floating-cart" id="floatingCart" onclick="ouvrirFermerPanier()">
+        <div class="cart-badge" id="conteurpanier">0</div>
+        <span class="cart-text">Voir mon panier</span>
+        <span class="cart-price" id="floatingCartTotal">0.00 DT</span>
+    </div>
+
+<div class="options-modal" id="optionsModal" style="display: none;">
+    <div class="options-content">
+        <div class="options-header">
+            <div class="header-info">
+                <h2 id="optionsTitle">Produit</h2>
+                <span id="optionPriceDisplay" class="base-price-tag">0.00 DT</span>
+            </div>
+            <button class="close-options" id="closeOptions"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="options-body">
+            <div id="sectionVariantes" class="modal-section" style="display: none;">
+                <div class="section-header">
+                    <span class="section-title">Préférence</span>
+                    <span class="section-badge">Obligatoire</span>
+                </div>
+                <div id="optionsList" class="options-grid"></div>
+            </div>
+
+            <div id="sectionSupplements" class="modal-section" style="display: none;">
+                <div class="section-header">
+                    <span class="section-title">Extras & Suppléments</span>
+                    <span class="section-badge optional">Optionnel</span>
+                </div>
+                <div id="supplementsList" class="options-grid"></div>
+            </div>
+        </div>
+
+        <div class="options-footer">
+            <button class="confirm-btn" id="confirmOptionBtn">
+                <span class="btn-text">Ajouter au panier</span>
+                <span id="prixTotalOptionsBtn" class="btn-total">0.00 DT</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="cart-modal" id="cartModal" style="display: none;">
+        <div class="cart-content">
+            <div style="width: 40px; height: 5px; background: #cbd5e1; border-radius: 10px; margin: 0 auto 15px;"></div>
+            
+            <div class="cart-header">
+                <h2><i class="fas fa-shopping-bag" style="color: var(--primary);"></i> Votre Panier</h2>
+                <button class="close-cart" id="closeCart"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div id="cartItems" class="cart-items">
+                </div>
+            
+            <div class="checkout-section">
+
+                
+                <div style="position: relative; margin-bottom: 15px;">
+                    <i class="fas fa-credit-card sleek-icon" style="color: #143621; z-index: 10;"></i>
+                    <select id="methodePaiementClient" class="sleek-select">
+                        <option value="especes">Payer sur place (Espèces,Ticket Resto,Carte Bancaire)</option>
+                    </select>
+                    <i class="fas fa-chevron-down" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none;"></i>
+                </div>
+
+                <div class="cart-total-row">
+                    <span style="font-size: 1.1rem; color: #64748b; font-weight: 700;">Total</span>
+                    <span id="cartTotal">0.00 DT</span>
+                </div>
+
+                <button class="checkout-btn" id="checkoutBtn" style="background: linear-gradient(135deg, #db800a, #e65c00); color: white; width: 100%; padding: 16px; border: none; border-radius: 16px; font-size: 1.2rem; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 12px; box-shadow: 0 8px 20px rgba(219, 128, 10, 0.3); transition: transform 0.2s;">
+                    Valider la commande <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            
+        </div>
+    </div>
+    <div id="clientModal" class="cart-modal" style="display: none;">
+        <div class="cart-content" style="max-width: 450px;">
+            <div class="cart-header">
+                <h2><i class="fas fa-user-circle"></i> Espace Privilège</h2>
+                <button class="close-cart" onclick="fermerEspaceClient()"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div class="cart-items" id="clientModalBody" style="padding-top: 0;">
+                
+<div id="clientLoginSection" style="text-align: center; padding: 20px 0;">
+    <div style="background: var(--surface-2); width: 80px; height: 80px; border-radius: 50%; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px auto;">
+        <i class="fas fa-qrcode" style="font-size: 2.5rem; color: var(--primary);"></i>
+    </div>
+    <p style="color: var(--text-muted); margin-bottom: 20px; font-weight: 600;">Scannez votre carte physique ou entrez votre code secret.</p>
+    
+    <input type="text" 
+           id="clientLoginCode" 
+           class="code-input" 
+           placeholder="Code secret" 
+           style="text-align: center; font-size: 1.8rem; letter-spacing: 4px; width: 100%; max-width: 280px; margin-bottom: 15px;">
+    
+    <button class="auth-btn btn-login" onclick="verifierCodeClient()">
+        Accéder à mon espace <i class="fas fa-arrow-right"></i>
+    </button>
+</div>
+
+<div id="clientProfileSection" style="display: none;">
+                    <div class="vip-card" id="vipCardElement">
+                        <div class="vip-card-header">
+                            <span>TA'BIA Premium</span>
+                            <i class="fas fa-crown" style="color: #f1c40f; font-size: 1.2rem;"></i>
+                        </div>
+                        <div class="vip-card-body">
+                            <h3 id="vipName">Client Name</h3>
+                            <p class="vip-code" id="vipCode">****</p>
+                        </div>
+                        <div class="vip-card-footer">
+                            <div>
+                                <span class="vip-label">Points Fidélité</span>
+                                <span class="vip-value" id="vipPoints">0 <i class="fas fa-star" style="font-size: 0.9rem; color: #f1c40f;"></i></span>
+                            </div>
+                            <div style="text-align: right;">
+                                <span class="vip-label">Solde </span>
+                                <span class="vip-value" id="vipSolde">0.00 DT</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="gamification-container" style="margin-top: 15px; background: white; padding: 15px; border-radius: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                        <div class="gamification-header" style="display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; font-size: 0.9rem;">
+                            <span id="vipTierName" style="padding: 4px 10px; border-radius: 8px; background: #cd7f32; color: white;"><i class="fas fa-medal"></i> Bronze</span>
+                            <span id="vipPointsLeft" style="color: #64748b;">Calcul en cours...</span>
+                        </div>
+                        <div class="progress-bar-bg" style="width: 100%; height: 12px; background: #e2e8f0; border-radius: 10px; overflow: hidden;">
+                            <div id="vipProgressBar" style="height: 100%; width: 0%; background: var(--primary); transition: width 1s ease-in-out;"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="auth-btn btn-logout" onclick="deconnecterClient()">
+                        <i class="fas fa-sign-out-alt"></i> Me déconnecter
+                    </button>                
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+<footer class="sarbini-powered-footer">
+    <a href="https://sarbini.click" target="_blank" class="sarbini-footer-card">
+        
+        <div class="sarbini-badge">
+            <i class="fas fa-bolt"></i>
+        </div>
+        
+        <div class="sarbini-text">
+            <span class="powered">⚡ Powered by</span>
+            <strong class="brand">SARBINI<span class="neon-dot">.CLICK</span></strong>
+            <span class="cta">Créez le menu digital de votre restaurant ➔</span>
+        </div>
+        
+        <div class="sarbini-btn-contact">
+            <i class="fab fa-whatsapp"></i>
+            <span>Click Here</span>
+        </div>
+        
+    </a>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script-client.js"></script>
+</body>
+    </html>
